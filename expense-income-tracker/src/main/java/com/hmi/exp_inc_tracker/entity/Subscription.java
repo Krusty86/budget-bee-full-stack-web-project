@@ -46,5 +46,6 @@ public class Subscription extends BaseEntity{
 	private LocalDate nextPaymentDate;
 	
 	@OneToOne(mappedBy = "subscription")
+	@JsonIgnore
 	private PaymentReminder paymentReminder;
 }

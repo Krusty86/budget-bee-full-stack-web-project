@@ -35,6 +35,10 @@ const AccountList = () => {
     dispatch(fetchAccounts());
   }, [dispatch]);
 
+  const handleModify = (acc) => {
+    navigate(`/edit-account/${acc.id}`, { state: { account: acc } });
+  };
+
   const handleDelete = (id, accname) => {
     if (window.confirm(`Remove account "${accname}"?`)) {
       dispatch(deleteAccount(id));
@@ -43,23 +47,7 @@ const AccountList = () => {
 
   return (
     <div className="container-fluid px-0">
-      {/* Header Row */}
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-        <div>
-          <h1 className="dashboard-title mb-1">Financial Accounts</h1>
-          <div className="fr-caption">
-            Manage your wallets, bank accounts, and balances
-          </div>
-        </div>
-
-        <button
-          type="button"
-          className="btn-gold"
-          onClick={() => navigate("/add-account")}
-        >
-          <span>+ Add Account</span>
-        </button>
-      </div>
+      
 
       {/* Error Alert */}
       {error && (
@@ -220,18 +208,33 @@ const AccountList = () => {
                       Active
                     </span>
 
-                    <button
-                      type="button"
-                      className="btn-ghost bb-delete-btn py-1 px-3 small"
-                      onClick={() => handleDelete(acc.id, acc.accname)}
-                      disabled={loading}
-                    >
-                      <i
-                        className="fa-regular fa-trash-can"
-                        aria-hidden="true"
-                      />
-                      <span>Delete</span>
-                    </button>
+                    <div className="d-flex align-items-center gap-2">
+                      <button
+                        type="button"
+                        className="btn-ghost py-1 px-3 small"
+                        onClick={() => handleModify(acc)}
+                        disabled={loading}
+                      >
+                        <i
+                          className="fa-regular fa-pen-to-square me-1"
+                          aria-hidden="true"
+                        />
+                        <span>Modify</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="btn-ghost bb-delete-btn py-1 px-3 small"
+                        onClick={() => handleDelete(acc.id, acc.accname)}
+                        disabled={loading}
+                      >
+                        <i
+                          className="fa-regular fa-trash-can me-1"
+                          aria-hidden="true"
+                        />
+                        <span>Delete</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

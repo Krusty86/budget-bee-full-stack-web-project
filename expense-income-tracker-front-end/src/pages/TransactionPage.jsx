@@ -5,6 +5,12 @@ import {
   addTransaction,
 } from "../reducers/TransactionSlice";
 import { fetchAccounts } from "../reducers/AccountSlice";
+import { fetchSubscriptions } from "../reducers/SubscriptionSlice";
+import {
+  selectActiveSubscriptions,
+  selectSubscriptionLoading,
+  selectSubscriptionError,
+} from "../selectors/subscriptionSelector";
 import AddTransaction from "../components/transaction/AddTransaction";
 import TransactionList from "../components/transaction/TransactionList";
 
@@ -18,11 +24,15 @@ const TransactionPage = () => {
   const accounts = useSelector((state) => state.accounts.items || []);
   const accountLoading = useSelector((state) => state.accounts.loading);
   const accountError = useSelector((state) => state.accounts.error);
+  const activeSubscriptions = useSelector(selectActiveSubscriptions);
+  const subscriptionLoading = useSelector(selectSubscriptionLoading);
+  const subscriptionError = useSelector(selectSubscriptionError);
   const [isAddOpen, setIsAddOpen] = useState(false);
 
   useEffect(() => {
     dispatch(fetchTransactions());
     dispatch(fetchAccounts());
+    dispatch(fetchSubscriptions());
   }, [dispatch]);
 
   const totals = useMemo(() => {
@@ -51,8 +61,9 @@ const TransactionPage = () => {
       await dispatch(addTransaction(item)).unwrap();
       setIsAddOpen(false);
       dispatch(fetchTransactions());
+      return true;
     } catch (error) {
-      
+      return false;
     }
   };
 
@@ -84,14 +95,23 @@ const TransactionPage = () => {
           </button>
         </div>
       </section>
-
+    {transactionError && (
+        <div className="bb-pf-feedback bb-pf-feedback-error" role="alert">
+          {typeof transactionError === "string"
+            ? transactionError
+            : "Unable to load transactions."}
+        </div>
+      )}
       <AddTransaction
         isOpen={isAddOpen}
         onClose={() => setIsAddOpen(false)}
         onAddTransaction={handleAdd}
         accounts={accounts}
+        subscriptions={activeSubscriptions}
         accountLoading={accountLoading}
         accountError={accountError}
+        subscriptionLoading={subscriptionLoading}
+        subscriptionError={subscriptionError}
         transactionLoading={transactionLoading}
       />
 
@@ -149,13 +169,7 @@ const TransactionPage = () => {
         </div>
       </section>
 
-      {transactionError && (
-        <div className="bb-pf-feedback bb-pf-feedback-error" role="alert">
-          {typeof transactionError === "string"
-            ? transactionError
-            : "Unable to load transactions."}
-        </div>
-      )}
+      
       {transactionLoading && transactions.length === 0 ? (
         <div className="bb-panel p-4 text-center">Loading transactions...</div>
       ) : (

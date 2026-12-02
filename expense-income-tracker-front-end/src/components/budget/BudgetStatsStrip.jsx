@@ -19,7 +19,9 @@ const BudgetStatsStrip = ({ budgets, summaries }) => {
       const pct = Number(
         sum?.percentageUsed ?? (target > 0 ? (spent / target) * 100 : 0),
       );
-      const isOver = Boolean(sum?.isOverBudget ?? b.isOverBudget ?? spent > target);
+      const isOver = Boolean(
+        sum?.isOverBudget ?? b.isOverBudget ?? spent > target,
+      );
       const isExpired = Boolean(sum?.isExpired);
       const isNearLimit = !isOver && pct >= 80;
 
@@ -47,99 +49,116 @@ const BudgetStatsStrip = ({ budgets, summaries }) => {
       : 0;
 
   return (
-    <div className="fr-wrap mb-4">
-      <div className="row g-3">
-        <div className="col-12 col-sm-6 col-xl-3">
-          <div className="fr-box">
-            <div className="fr-top-glow fr-glow-budget" />
-            <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
-              <div className="d-flex align-items-center gap-2">
-                <span className="fr-badge-icon fr-bi-budget">
-                  <i className="fa-solid fa-bullseye" aria-hidden="true" />
-                </span>
-                <div>
-                  <div className="fr-label">Total Target</div>
-                  <div className="fr-subtag">{budgets.length} budgets</div>
-                </div>
-              </div>
-              <span className="fr-pill-tag fr-tag-budget">{currency}</span>
-            </div>
-            <div className="fr-value">{formatMoney(stats.totalTarget, currency)}</div>
-            <div className="fr-caption mt-2">Allocated spending ceiling</div>
-          </div>
-        </div>
-
-        <div className="col-12 col-sm-6 col-xl-3">
-          <div className="fr-box">
-            <div className="fr-top-glow fr-glow-expense" />
-            <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
-              <div className="d-flex align-items-center gap-2">
-                <span className="fr-badge-icon fr-bi-expense">
-                  <i className="fa-solid fa-fire-flame-curved" aria-hidden="true" />
-                </span>
-                <div>
-                  <div className="fr-label">Total Spent</div>
-                  <div className="fr-subtag">Burn: {burnRate.toFixed(1)}%</div>
-                </div>
-              </div>
-              <span className="fr-pill-tag fr-tag-expense">SPENT</span>
-            </div>
-            <div className="fr-value">{formatMoney(stats.totalSpent, currency)}</div>
-            <div className="fr-caption mt-2">
-              {stats.overBudgetCount} over budget &bull; {stats.nearLimitCount} at-risk
-            </div>
-          </div>
-        </div>
-
-        <div className="col-12 col-sm-6 col-xl-3">
-          <div className="fr-box fr-box-budget">
-            <div className="fr-top-glow fr-glow-income" />
-            <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
-              <div className="d-flex align-items-center gap-2">
-                <span className="fr-badge-icon fr-bi-income">
-                  <i className="fa-solid fa-wallet" aria-hidden="true" />
-                </span>
-                <div>
-                  <div className="fr-label">Remaining Pool</div>
-                  <div className="fr-subtag">Available headroom</div>
-                </div>
-              </div>
-              <span className="fr-pill-tag fr-tag-income">BALANCE</span>
-            </div>
-            <div className="fr-value fr-value-gold">
-              {formatMoney(stats.totalRemaining, currency)}
-            </div>
-            <div className="fr-caption mt-2">Net unspent budget allowance</div>
-          </div>
-        </div>
-
-        <div className="col-12 col-sm-6 col-xl-3">
-          <div className="fr-box">
-            <div className="fr-top-glow fr-glow-budget" />
-            <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
-              <div className="d-flex align-items-center gap-2">
-                <span className="fr-badge-icon fr-bi-budget">
-                  <i className="fa-solid fa-clock-rotate-left" aria-hidden="true" />
-                </span>
-                <div>
-                  <div className="fr-label">Cycle Alerts</div>
-                  <div className="fr-subtag">Over / Expired watch</div>
-                </div>
-              </div>
-              <span className="fr-pill-tag fr-tag-budget">
-                {stats.overBudgetCount + stats.expiredCount} ALERTS
+    // <div className="fr-wrap mb-4">
+    <div className="row g-3 align-items-stretch">
+      <div className="col-12 col-sm-6 col-xl-3">
+        <div className="fr-box h-100">
+          <div className="fr-top-glow fr-glow-budget" />
+          <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
+            <div className="d-flex align-items-center gap-2 min-w-0">
+              <span className="fr-badge-icon fr-bi-budget flex-shrink-0">
+                <i className="fa-solid fa-bullseye" aria-hidden="true" />
               </span>
+              <div className="min-w-0">
+                <div className="fr-label text-truncate">Total Target</div>
+                <div className="fr-subtag">{budgets.length} budgets</div>
+              </div>
             </div>
-            <div className="fr-value">
-              {stats.overBudgetCount + stats.expiredCount}
+            <span className="fr-pill-tag fr-tag-budget flex-shrink-0">
+              {currency}
+            </span>
+          </div>
+          <div className="fr-value text-truncate">
+            {formatMoney(stats.totalTarget, currency)}
+          </div>
+          <div className="fr-caption mt-2">Allocated spending ceiling</div>
+        </div>
+      </div>
+
+      <div className="col-12 col-sm-6 col-xl-3">
+        <div className="fr-box h-100">
+          <div className="fr-top-glow fr-glow-expense" />
+          <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
+            <div className="d-flex align-items-center gap-2 min-w-0">
+              <span className="fr-badge-icon fr-bi-expense flex-shrink-0">
+                <i
+                  className="fa-solid fa-fire-flame-curved"
+                  aria-hidden="true"
+                />
+              </span>
+              <div className="min-w-0">
+                <div className="fr-label text-truncate">Total Spent</div>
+                <div className="fr-subtag">Burn: {burnRate.toFixed(1)}%</div>
+              </div>
             </div>
-            <div className="fr-caption mt-2">
-              {stats.expiredCount} expired cycle(s)
+            <span className="fr-pill-tag fr-tag-expense flex-shrink-0">
+              SPENT
+            </span>
+          </div>
+          <div className="fr-value text-truncate">
+            {formatMoney(stats.totalSpent, currency)}
+          </div>
+          <div className="fr-caption mt-2">
+            {stats.overBudgetCount} over budget &bull; {stats.nearLimitCount}{" "}
+            at-risk
+          </div>
+        </div>
+      </div>
+
+      <div className="col-12 col-sm-6 col-xl-3">
+        <div className="fr-box fr-box-budget h-100">
+          <div className="fr-top-glow fr-glow-income" />
+          <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
+            <div className="d-flex align-items-center gap-2 min-w-0">
+              <span className="fr-badge-icon fr-bi-income flex-shrink-0">
+                <i className="fa-solid fa-wallet" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <div className="fr-label text-truncate">Remaining Pool</div>
+                <div className="fr-subtag">Available headroom</div>
+              </div>
             </div>
+            <span className="fr-pill-tag fr-tag-income flex-shrink-0">
+              BALANCE
+            </span>
+          </div>
+          <div className="fr-value fr-value-gold text-truncate">
+            {formatMoney(stats.totalRemaining, currency)}
+          </div>
+          <div className="fr-caption mt-2">Net unspent budget allowance</div>
+        </div>
+      </div>
+
+      <div className="col-12 col-sm-6 col-xl-3">
+        <div className="fr-box h-100">
+          <div className="fr-top-glow fr-glow-budget" />
+          <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
+            <div className="d-flex align-items-center gap-2 min-w-0">
+              <span className="fr-badge-icon fr-bi-budget flex-shrink-0">
+                <i
+                  className="fa-solid fa-clock-rotate-left"
+                  aria-hidden="true"
+                />
+              </span>
+              <div className="min-w-0">
+                <div className="fr-label text-truncate">Cycle Alerts</div>
+                <div className="fr-subtag">Over / Expired watch</div>
+              </div>
+            </div>
+            <span className="fr-pill-tag fr-tag-budget flex-shrink-0">
+              {stats.overBudgetCount + stats.expiredCount} ALERTS
+            </span>
+          </div>
+          <div className="fr-value">
+            {stats.overBudgetCount + stats.expiredCount}
+          </div>
+          <div className="fr-caption mt-2">
+            {stats.expiredCount} expired cycle(s)
           </div>
         </div>
       </div>
     </div>
+    // </div>
   );
 };
 

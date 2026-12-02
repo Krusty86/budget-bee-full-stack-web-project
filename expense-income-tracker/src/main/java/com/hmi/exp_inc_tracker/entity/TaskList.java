@@ -40,5 +40,6 @@ public class TaskList extends BaseEntity{
 		    cascade = CascadeType.ALL,
 		    orphanRemoval = true
 		)
+	@JsonIgnore
 	private List<Task> tasks;
 }

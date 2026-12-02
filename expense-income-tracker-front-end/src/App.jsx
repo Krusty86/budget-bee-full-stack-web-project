@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import UserLayout from "./components/layout/UserLayout";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import AccountPage from "./pages/AccountPage";
@@ -39,6 +39,7 @@ const App = () => {
             <Route element={<AccountPage></AccountPage>}>
               <Route path="/accounts" element={<AccountList></AccountList>} />
               <Route path="/add-account" element={<AddAccount></AddAccount>} />
+              <Route path="/edit-account/:id" element={<AddAccount></AddAccount>} />
             </Route>
             <Route
               path="/transactions"
@@ -64,6 +65,7 @@ const App = () => {
             <Route path="/profile-settings" element={<UserPage></UserPage>} />
           </Route>
         </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
   );

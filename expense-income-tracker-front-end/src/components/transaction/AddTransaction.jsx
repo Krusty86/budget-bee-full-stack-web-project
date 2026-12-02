@@ -31,6 +31,7 @@ const INITIAL = {
   to_account_id: "",
   amount: "",
   note: "",
+  subscription_id: "",
 };
 
 const AddTransaction = ({
@@ -38,11 +39,15 @@ const AddTransaction = ({
   onClose,
   onAddTransaction,
   accounts = [],
+  subscriptions = [],
   accountLoading = false,
   accountError = null,
+  subscriptionLoading = false,
+  subscriptionError = null,
   transactionLoading = false,
 }) => {
   const [form, setForm] = useState(INITIAL);
+  const [validationError, setValidationError] = useState("");
 
   if (!isOpen) return null;
 
@@ -58,6 +63,15 @@ const AddTransaction = ({
     (type) => type.value === form.transaction_type,
   );
 
+  const activeSubscriptions = subscriptions.filter(
+    (subscription) =>
+      String(subscription.status || "").toUpperCase() === "ACTIVE",
+  );
+
+  const selectedSubscription = activeSubscriptions.find(
+    (subscription) => String(subscription.id) === String(form.subscription_id),
+  );
+
   const handleChange = (event) => {
     const { name, value } = event.target;
 
@@ -68,9 +82,24 @@ const AddTransaction = ({
   };
 
   const handleType = (typeValue) => {
+    const nextSubscriptionId =
+      typeValue === "SUBSCRIPTION"
+        ? form.subscription_id || String(activeSubscriptions[0]?.id || "")
+        : "";
+    const nextSubscription = activeSubscriptions.find(
+      (subscription) => String(subscription.id) === nextSubscriptionId,
+    );
+
     setForm((previous) => ({
       ...previous,
       transaction_type: typeValue,
+      category:
+        typeValue === "SUBSCRIPTION" ? "BILLPAYMENT" : previous.category,
+      subscription_id: nextSubscriptionId,
+      amount:
+        typeValue === "SUBSCRIPTION" && nextSubscription
+          ? String(nextSubscription.amount ?? "")
+          : previous.amount,
       from_account_id:
         typeValue === "INCOME"
           ? ""
@@ -85,42 +114,108 @@ const AddTransaction = ({
     }));
   };
 
+  const handleSubscriptionChange = (event) => {
+    const subscriptionId = event.target.value;
+
+    const subscription = activeSubscriptions.find(
+      (item) => String(item.id) === String(subscriptionId),
+    );
+
+    setForm((previous) => ({
+      ...previous,
+      subscription_id: subscriptionId,
+      amount: subscription ? String(subscription.amount ?? "") : "",
+      category: "BILLPAYMENT",
+      from_account_id: subscription
+        ? String(
+            subscription.account?.id ??
+              subscription.accountId ??
+              previous.from_account_id,
+          )
+        : previous.from_account_id,
+    }));
+  };
+
   const handleReset = () => {
+    setValidationError("");
     setForm({
       ...INITIAL,
       from_account_id: String(accounts[0]?.id || ""),
     });
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    setValidationError("");
 
     const amount = Number(form.amount);
 
     if (!Number.isFinite(amount) || amount <= 0) {
+      setValidationError("Please enter a valid transaction amount.");
       return;
     }
 
-    if ((showFrom && !form.from_account_id) || (showTo && !form.to_account_id))
+    if (
+      (showFrom && !form.from_account_id) ||
+      (showTo && !form.to_account_id)
+    ) {
+      setValidationError("Please select the required financial account.");
       return;
+    }
+
     if (
       form.transaction_type === "TRANSFER" &&
       form.from_account_id === form.to_account_id
-    )
+    ) {
+      setValidationError("A transfer must use two different accounts.");
       return;
+    }
+
+    if (form.transaction_type === "SUBSCRIPTION") {
+      if (activeSubscriptions.length === 0) {
+        setValidationError(
+          "You need an active subscription before recording this payment.",
+        );
+        return;
+      }
+      if (!selectedSubscription) {
+        setValidationError("Please select one of your active subscriptions.");
+        return;
+      }
+    }
 
     const record = {
       transaction_type: form.transaction_type,
+
       category: form.transaction_type === "TRANSFER" ? null : form.category,
+
       from_account: showFrom ? { id: Number(form.from_account_id) } : null,
+
       to_account: showTo ? { id: Number(form.to_account_id) } : null,
+
       amount,
+
       note: form.note.trim(),
+
       transactionDate: new Date().toLocaleDateString("en-CA"),
+
+      ...(form.transaction_type === "SUBSCRIPTION" && {
+        subscription: {
+          id: Number(selectedSubscription.id),
+        },
+      }),
     };
 
-    onAddTransaction?.(record);
-    handleReset();
+    console.log("Transaction request payload:", record);
+
+    try {
+      const saved = await onAddTransaction?.(record);
+      if (saved !== false) handleReset();
+    } catch (error) {
+      setValidationError(
+        typeof error === "string" ? error : "Unable to save this transaction.",
+      );
+    }
   };
 
   return (
@@ -257,6 +352,79 @@ const AddTransaction = ({
             </div>
           </div>
 
+          {validationError && (
+            <div
+              className="bb-pf-feedback bb-pf-feedback-error mb-3"
+              role="alert"
+            >
+              {validationError}
+            </div>
+          )}
+
+          {form.transaction_type === "SUBSCRIPTION" && (
+            <div className="mb-3">
+              <label
+                htmlFor="bb-transaction-subscription"
+                className="bb-add-label"
+              >
+                <span>Active Subscription</span>
+                <span className="bb-label-required">REQUIRED</span>
+              </label>
+
+              <select
+                id="bb-transaction-subscription"
+                name="subscription_id"
+                value={form.subscription_id}
+                onChange={handleSubscriptionChange}
+                className="form-select bb-select bb-add-field"
+                disabled={
+                  subscriptionLoading || activeSubscriptions.length === 0
+                }
+                required
+              >
+                <option value="">
+                  {subscriptionLoading
+                    ? "Loading active subscriptions..."
+                    : "Select an active subscription"}
+                </option>
+                {activeSubscriptions.map((subscription) => (
+                  <option key={subscription.id} value={subscription.id}>
+                    {subscription.name} — MMK{" "}
+                    {Number(subscription.amount || 0).toLocaleString()}
+                  </option>
+                ))}
+              </select>
+
+              {subscriptionError && (
+                <div className="fr-subtag text-danger mt-2">
+                  {typeof subscriptionError === "string"
+                    ? subscriptionError
+                    : "Unable to load subscriptions."}
+                </div>
+              )}
+
+              {!subscriptionLoading && activeSubscriptions.length === 0 && (
+                <div className="fr-subtag mt-2">
+                  No active subscriptions found. Add or reactivate a
+                  subscription first.
+                </div>
+              )}
+
+              {selectedSubscription && (
+                <div className="fr-subtag mt-2">
+                  Recurring amount:{" "}
+                  <strong>
+                    MMK{" "}
+                    {Number(selectedSubscription.amount || 0).toLocaleString()}
+                  </strong>
+                  {selectedSubscription.nextPaymentDate
+                    ? ` · Next payment: ${selectedSubscription.nextPaymentDate}`
+                    : ""}
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="row g-3">
             {/* CATEGORY */}
             <div className="col-12 col-sm-6">
@@ -271,7 +439,7 @@ const AddTransaction = ({
                 value={form.category}
                 onChange={handleChange}
                 className="form-select bb-select bb-add-field"
-                required
+                required={form.transaction_type !== "TRANSFER"}
               >
                 {CATEGORIES.map((category) => (
                   <option key={category.value} value={category.value}>
@@ -389,7 +557,11 @@ const AddTransaction = ({
               type="submit"
               className="bb-submit-btn"
               disabled={
-                transactionLoading || accountLoading || accounts.length === 0
+                transactionLoading ||
+                accountLoading ||
+                accounts.length === 0 ||
+                (form.transaction_type === "SUBSCRIPTION" &&
+                  (subscriptionLoading || !selectedSubscription))
               }
             >
               <span>

@@ -1,0 +1,243 @@
+
+/* =========================================
+   BUDGET STYLE - LEDGER CHART
+========================================= */
+
+.bb-chart-panel {
+  position: relative;
+  padding: 20px;
+  min-width: 0;
+}
+
+.bb-chart-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.bb-chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--bb-text-muted, #94a3b8);
+}
+
+.bb-chart-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  min-width: 9px;
+  border-radius: 50%;
+}
+
+.bb-chart-income {
+  background: #34d399;
+}
+
+.bb-chart-expense {
+  background: #fbbf24;
+}
+
+.bb-chart-scale {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--bb-text-muted, #94a3b8);
+}
+
+.bb-chart-container {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  padding-top: 8px;
+}
+
+.bb-ledger-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.bb-chart-grid-line {
+  stroke: var(--bb-border, rgba(148, 163, 184, 0.16));
+  stroke-width: 1;
+  stroke-dasharray: 4 5;
+}
+
+.bb-chart-axis {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  margin-top: 8px;
+  padding: 0 4px;
+}
+
+.bb-chart-axis span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--bb-text-muted, #94a3b8);
+}
+
+.bb-chart-axis .bb-chart-label-muted {
+  visibility: hidden;
+}
+
+.bb-chart-tooltip {
+  position: absolute;
+  z-index: 10;
+  transform: translate(-50%, -110%);
+  min-width: 210px;
+  max-width: min(260px, 80vw);
+  padding: 12px 14px;
+  border: 1px solid var(--bb-border, rgba(148, 163, 184, 0.2));
+  border-radius: 12px;
+  background: var(--bb-card-bg, #172033);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.bb-chart-tooltip-title {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--bb-text, #f8fafc);
+}
+
+.bb-chart-tooltip-count {
+  display: block;
+  margin: 3px 0 10px;
+  font-size: 0.73rem;
+  color: var(--bb-text-muted, #94a3b8);
+}
+
+.bb-chart-tooltip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 7px;
+  font-size: 0.75rem;
+}
+
+.bb-chart-tooltip-row > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--bb-text-muted, #94a3b8);
+}
+
+.bb-ledger-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid var(--bb-border, rgba(148, 163, 184, 0.2));
+}
+
+.bb-ledger-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.bb-export-actions,
+.bb-pagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bb-page-indicator {
+  padding: 0 8px;
+}
+
+.bb-pagination button:disabled,
+.bb-export-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 767.98px) {
+  .bb-chart-panel {
+    padding: 14px 10px;
+  }
+
+  .bb-chart-legend {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .bb-chart-legend-item {
+    font-size: 0.73rem;
+  }
+
+  .bb-chart-scale {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .bb-chart-axis span {
+    font-size: 0.65rem;
+  }
+
+  .bb-ledger-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .bb-ledger-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .bb-export-actions,
+  .bb-pagination {
+    gap: 5px;
+  }
+
+  .bb-chart-tooltip {
+    min-width: 180px;
+    padding: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .bb-ledger-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bb-export-actions,
+  .bb-pagination {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .bb-export-actions button,
+  .bb-pagination button {
+    flex: 1;
+  }
+
+  .bb-page-indicator {
+    text-align: center;
+  }
+}

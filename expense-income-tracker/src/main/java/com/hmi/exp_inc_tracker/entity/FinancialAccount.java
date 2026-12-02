@@ -1,6 +1,7 @@
 package com.hmi.exp_inc_tracker.entity;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -38,7 +39,8 @@ public class FinancialAccount extends BaseEntity{
 	private FinancialAccountType account_type;
 	private String currency;
 	private BigDecimal balance;
-	
+	private BigDecimal openingBalance;
+	private LocalDate openingBalanceDate;
 	@ManyToOne
 	@JsonIgnore
 	private User user;

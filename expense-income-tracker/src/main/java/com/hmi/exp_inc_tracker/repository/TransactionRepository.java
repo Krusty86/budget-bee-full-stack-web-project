@@ -14,7 +14,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.hmi.exp_inc_tracker.entity.Subscription;
 import com.hmi.exp_inc_tracker.entity.Transaction;
+import com.hmi.exp_inc_tracker.entity.User;
 import com.hmi.exp_inc_tracker.enums.TransactionCategory;
 import com.hmi.exp_inc_tracker.enums.TransactionType;
 
@@ -111,4 +113,9 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 	@EntityGraph(attributePaths = { "from_account", "to_account", "subscription" })
 	List<Transaction> findAllByUserIdAndTransactionDateBetweenOrderByTransactionDateDesc(Long userId,
 			LocalDate startDate, LocalDate endDate);
+	
+	List<Transaction> findBySubscriptionAndUser(
+	        Subscription subscription,
+	        User user
+	);
 }
