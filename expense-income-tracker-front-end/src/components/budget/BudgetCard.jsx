@@ -1,12 +1,27 @@
+import {
+  Utensils,
+  ShoppingBasket,
+  Car,
+  HeartPulse,
+  House,
+  Receipt,
+  Clapperboard,
+  CircleEllipsis,
+  RefreshCw,
+  Pause,
+  Play,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 const CATEGORY_ICONS = {
-  FOOD: "fa-utensils",
-  GROCERIES: "fa-basket-shopping",
-  TRANSPORTATION: "fa-car",
-  HEALTHCARE: "fa-heart-pulse",
-  HOUSING: "fa-house",
-  BILLPAYMENT: "fa-file-invoice-dollar",
-  ENTERTAINMENT: "fa-film",
-  OVERALL: "fa-layer-group",
+  FOOD: Utensils,
+  GROCERIES: ShoppingBasket,
+  TRANSPORTATION: Car,
+  HEALTHCARE: HeartPulse,
+  HOUSING: House,
+  BILLPAYMENT: Receipt,
+  ENTERTAINMENT: Clapperboard,
+  OVERALL: CircleEllipsis,
 };
 
 const formatAmount = (val, currency = "MMK") => {
@@ -41,12 +56,12 @@ const BudgetCard = ({
   const isExpired = Boolean(summary?.isExpired);
   const barPct = Math.max(0, Math.min(100, pct));
 
-  const iconClass = CATEGORY_ICONS[budget.category] || "fa-chart-pie";
+  const CategoryIcon = CATEGORY_ICONS[budget.category] || CircleEllipsis;
 
   return (
-    <div className="col-12 col-md-6 col-xl-4">
+    <div className="col-12 col-md-6 col-xxl-4">
       <div
-        className={`fr-box d-flex flex-column justify-content-between ${
+        className={`fr-box h-100 d-flex flex-column justify-content-between ${
           featured ? "fr-box-budget" : ""
         }`}
       >
@@ -64,14 +79,15 @@ const BudgetCard = ({
           {/* Card Header */}
           <div className="d-flex align-items-start justify-content-between gap-2 mb-3">
             <div className="d-flex align-items-center gap-3 min-w-0">
-              <div className="fr-badge-icon fr-bi-budget">
-                <i className={`fa-solid ${iconClass}`} aria-hidden="true" />
+              <div className="fr-badge-icon fr-bi-budget flex-shrink-0">
+                <CategoryIcon size={22} strokeWidth={1.8} />
               </div>
               <div className="min-w-0">
                 <div className="fr-label text-truncate">
-                  {budget.name || String(budget.category || "").replace(/_/g, " ")}
+                  {budget.name ||
+                    String(budget.category || "").replace(/_/g, " ")}
                 </div>
-                <div className="fr-subtag">
+                <div className="fr-subtag text-truncate">
                   {String(budget.category || "").replace(/_/g, " ")} &bull;{" "}
                   <strong>{budget.period}</strong>
                 </div>
@@ -107,14 +123,16 @@ const BudgetCard = ({
               border: "1px solid rgba(255, 255, 255, 0.06)",
             }}
           >
-            <div className="d-flex justify-content-between align-items-center mb-1">
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
               <span className="fr-caption">Target Limit</span>
               <span className="fr-subtag">
                 {budget.startDate} &rarr; {budget.endDate}
               </span>
             </div>
             <div
-              className={`fr-value mb-2 ${featured ? "fr-value-gold" : ""}`}
+              className={`fr-value text-truncate mb-2 ${
+                featured ? "fr-value-gold" : ""
+              }`}
             >
               {formatAmount(target, currency)}
             </div>
@@ -130,7 +148,7 @@ const BudgetCard = ({
               <div
                 className="h-100 rounded-pill"
                 style={{
-                  width: `${barPct}%`,
+                  width: `${Math.min(100, Math.max(0, barPct))}%`,
                   background: isOver
                     ? "#f87171"
                     : pct >= 80
@@ -140,13 +158,15 @@ const BudgetCard = ({
               />
             </div>
 
-            <div className="d-flex justify-content-between fr-caption">
+            <div className="d-flex flex-wrap justify-content-between gap-1 fr-caption">
               <span>Spent: {formatAmount(spent, currency)}</span>
               <span>{pct.toFixed(1)}%</span>
             </div>
-            <div className="d-flex justify-content-between fr-subtag mt-1">
+            <div className="d-flex flex-wrap justify-content-between gap-1 fr-subtag mt-1">
               <span>Remaining</span>
-              <strong className={remaining < 0 ? "text-danger" : "text-success"}>
+              <strong
+                className={remaining < 0 ? "text-danger" : "text-success"}
+              >
                 {formatAmount(remaining, currency)}
               </strong>
             </div>
@@ -157,45 +177,42 @@ const BudgetCard = ({
         <div className="d-flex flex-wrap align-items-center justify-content-end gap-2 pt-2 border-top border-secondary border-opacity-25">
           <button
             type="button"
-            className="btn-ghost py-1 px-2 small"
+            className="btn-ghost d-inline-flex align-items-center gap-1 py-1 px-2 small"
             onClick={() => onRefreshSummary(budget.id)}
             disabled={loading}
             title="Refresh Summary"
           >
-            <i className="fa-solid fa-rotate-right" aria-hidden="true" />
+            <RefreshCw size={15} />
             <span>Sync</span>
           </button>
 
           <button
             type="button"
-            className="btn-ghost py-1 px-2 small"
+            className="btn-ghost d-inline-flex align-items-center gap-1 py-1 px-2 small"
             onClick={() => onToggleActive(budget)}
             disabled={loading}
           >
-            <i
-              className={`fa-solid ${budget.active ? "fa-pause" : "fa-play"}`}
-              aria-hidden="true"
-            />
+            {budget.active ? <Pause size={15} /> : <Play size={15} />}
             <span>{budget.active ? "Pause" : "Activate"}</span>
           </button>
 
           <button
             type="button"
-            className="btn-ghost py-1 px-2 small"
+            className="btn-ghost d-inline-flex align-items-center gap-1 py-1 px-2 small"
             onClick={() => onEdit(budget)}
             disabled={loading}
           >
-            <i className="fa-solid fa-pen" aria-hidden="true" />
+            <Pencil size={15} />
             <span>Edit</span>
           </button>
 
           <button
             type="button"
-            className="btn-ghost py-1 px-2 small text-danger"
+            className="btn-ghost d-inline-flex align-items-center gap-1 py-1 px-2 small text-danger"
             onClick={() => onDelete(budget.id, budget.name || budget.category)}
             disabled={loading}
           >
-            <i className="fa-solid fa-trash" aria-hidden="true" />
+            <Trash2 size={15} />
             <span>Delete</span>
           </button>
         </div>

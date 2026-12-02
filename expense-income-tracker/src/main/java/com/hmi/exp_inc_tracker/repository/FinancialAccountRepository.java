@@ -14,4 +14,7 @@ import com.hmi.exp_inc_tracker.entity.User;
 public interface FinancialAccountRepository extends JpaRepository<FinancialAccount, Long>{
 	List<FinancialAccount> findAllByUser(User user);
 	Optional<FinancialAccount> findByIdAndUserId(Long id, Long userId);
+	boolean existsByUserIdAndAccnameIgnoreCase(Long userId, String accname);
+
+	boolean existsByUserIdAndAccnameIgnoreCaseAndIdNot(Long userId, String accname, Long id);
 }

@@ -1,0 +1,209 @@
+/*
+ * Budget page responsive layout overrides.
+ * Bootstrap 5 remains the grid system; these rules prevent long content
+ * and flex children from forcing the page wider than the viewport.
+ */
+.budget-page-content {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.budget-page-content *,
+.budget-page-content *::before,
+.budget-page-content *::after {
+  box-sizing: border-box;
+}
+
+.budget-page-content .row {
+  --bs-gutter-x: 1.25rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.budget-page-content [class*="col-"],
+.budget-page-content .fr-box,
+.budget-page-content .fr-box-acc {
+  min-width: 0;
+}
+
+.budget-page-content .bb-tx-hero {
+  min-width: 0;
+  width: 100%;
+}
+
+.budget-page-content .bb-tx-heading {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.budget-page-content .bb-tx-hero-actions {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.budget-page-content .fr-value,
+.budget-page-content .fr-label,
+.budget-page-content .fr-caption,
+.budget-page-content .fr-subtag {
+  overflow-wrap: anywhere;
+}
+
+.budget-page-content .fr-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.budget-page-content .bb-ledger-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.budget-page-content .bb-table-scroll {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.budget-page-content .bb-ledger-table {
+  min-width: 760px;
+}
+
+.budget-page-content .form-control,
+.budget-page-content .form-select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.budget-page-content .bb-pill {
+  max-width: 100%;
+  white-space: normal;
+}
+.budget-page-content {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+}
+
+.budget-page-content > * {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 767.98px) {
+  .budget-page-content .row {
+    --bs-gutter-x: 1rem;
+    --bs-gutter-y: 1rem;
+  }
+
+  .budget-page-content .bb-tx-hero {
+    align-items: stretch;
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .budget-page-content .bb-tx-heading,
+  .budget-page-content .bb-tx-hero-actions {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .budget-page-content .bb-tx-hero-actions {
+    justify-content: flex-start;
+  }
+
+  .budget-page-content .bb-tx-hero-actions > .d-flex {
+    width: 100%;
+  }
+
+  .budget-page-content .bb-tx-hero-actions .btn-ghost,
+  .budget-page-content .bb-tx-hero-actions .btn-gold {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 42px;
+  }
+
+  .budget-page-content .fr-box,
+  .budget-page-content .fr-box-acc {
+    padding: 16px !important;
+  }
+
+  .budget-page-content .fr-value {
+    font-size: clamp(1.08rem, 5vw, 1.4rem);
+    line-height: 1.3;
+  }
+
+  .budget-page-content .d-flex.justify-content-between,
+  .budget-page-content .d-flex.align-items-center.justify-content-between {
+    min-width: 0;
+  }
+
+  .budget-page-content .bb-panel-heading {
+    align-items: flex-start;
+  }
+
+  .budget-page-content .bb-total-records {
+    flex-shrink: 0;
+  }
+
+  .budget-page-content .bb-table-scroll {
+    margin-right: -2px;
+  }
+
+  .budget-page-content .bb-ledger-table {
+    min-width: 760px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .budget-page-content .row {
+    --bs-gutter-x: 0.875rem;
+  }
+
+  .budget-page-content .bb-tx-title {
+    font-size: 1.55rem;
+  }
+
+  .budget-page-content .bb-tx-description {
+    font-size: 0.78rem;
+  }
+
+  .budget-page-content .bb-tx-hero-actions .d-flex {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+
+  .budget-page-content .bb-tx-hero-actions .btn-ghost,
+  .budget-page-content .bb-tx-hero-actions .btn-gold {
+    width: 100%;
+  }
+
+  .budget-page-content .fr-box,
+  .budget-page-content .fr-box-acc {
+    padding: 14px !important;
+  }
+
+  .budget-page-content .bb-pill {
+    flex: 1 1 auto;
+    text-align: center;
+    font-size: 0.68rem;
+  }
+
+  .budget-page-content .fr-value {
+    font-size: 1.12rem;
+  }
+
+  .budget-page-content .bb-panel-heading {
+    gap: 8px;
+  }
+
+  .budget-page-content .bb-panel-title {
+    overflow-wrap: anywhere;
+  }
+}

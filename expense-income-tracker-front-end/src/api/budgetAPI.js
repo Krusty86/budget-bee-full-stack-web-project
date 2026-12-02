@@ -1,7 +1,7 @@
 import axios from "axios";
 import authAPI from './authAPI'
 
-const API = "http://localhost:8080/api/budget"
+const API = "/api/budget"
 
 export const createBudget=(budget)=>{
     return authAPI.post(`${API}/create`,budget)

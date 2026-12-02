@@ -1,16 +1,64 @@
 import React, { useEffect, useMemo, useState } from "react";
+import {
+  Utensils,
+  ShoppingBasket,
+  Car,
+  HeartPulse,
+  House,
+  Receipt,
+  Clapperboard,
+  CircleEllipsis,
+  ArrowLeftRight,
+  TrendingUp,
+  CreditCard,
+  Trash2,
+} from "lucide-react";
+import { deleteTransaction } from "../../reducers/TransactionSlice";
+import { useDispatch } from "react-redux";
 
 const TX_PAGE_SIZE = 8;
 
 const CAT_META = {
-  FOOD: { label: "Food", color: "#fbbf24" },
-  GROCERIES: { label: "Groceries", color: "#34d399" },
-  TRANSPORTATION: { label: "Transportation", color: "#38bdf8" },
-  HEALTHCARE: { label: "Healthcare", color: "#f87171" },
-  HOUSING: { label: "Housing", color: "#f59e0b" },
-  BILLPAYMENT: { label: "Bill Payment", color: "#fde68a" },
-  ENTERTAINMENT: { label: "Entertainment", color: "#fb923c" },
-  OTHER: { label: "Other", color: "#94a3b8" },
+  FOOD: {
+    label: "Food",
+    color: "#fbbf24",
+    icon: Utensils,
+  },
+  GROCERIES: {
+    label: "Groceries",
+    color: "#34d399",
+    icon: ShoppingBasket,
+  },
+  TRANSPORTATION: {
+    label: "Transportation",
+    color: "#38bdf8",
+    icon: Car,
+  },
+  HEALTHCARE: {
+    label: "Healthcare",
+    color: "#f87171",
+    icon: HeartPulse,
+  },
+  HOUSING: {
+    label: "Housing",
+    color: "#f59e0b",
+    icon: House,
+  },
+  BILLPAYMENT: {
+    label: "Bill Payment",
+    color: "#fde68a",
+    icon: Receipt,
+  },
+  ENTERTAINMENT: {
+    label: "Entertainment",
+    color: "#fb923c",
+    icon: Clapperboard,
+  },
+  OTHER: {
+    label: "Other",
+    color: "#94a3b8",
+    icon: CircleEllipsis,
+  },
 };
 
 const RING_COLORS = [
@@ -56,7 +104,31 @@ const TransactionList = ({ transactions = [] }) => {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [page, setPage] = useState(1);
+  const dispatch = useDispatch();
 
+  const [deletingId, setDeletingId] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
+  const CategoryIcon = ({ category, type, size = 18 }) => {
+    const meta = CAT_META[category] || CAT_META.OTHER;
+
+    const Icon =
+      type === "TRANSFER"
+        ? ArrowLeftRight
+        : type === "INCOME"
+          ? TrendingUp
+          : type === "SUBSCRIPTION"
+            ? CreditCard
+            : meta.icon;
+
+    return (
+      <span
+        className="bb-transaction-category-icon"
+        style={{ "--category-color": meta.color }}
+      >
+        <Icon size={size} strokeWidth={2} />
+      </span>
+    );
+  };
   const items = useMemo(() => {
     const query = search.trim().toLowerCase();
 
@@ -163,7 +235,35 @@ const TransactionList = ({ transactions = [] }) => {
     breakdown.entries.find((entry) => entry.category === selectedCategory) ||
     breakdown.entries[0] ||
     null;
+  const handleDeleteTransaction = async (transaction) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete this ${getTypeLabel(
+        transaction.transaction_type,
+      ).toLowerCase()} transaction?\n\nThis action cannot be undone.`,
+    );
 
+    if (!confirmed) return;
+
+    try {
+      setDeletingId(transaction.id);
+      setDeleteError("");
+
+      await dispatch(deleteTransaction(transaction.id)).unwrap();
+
+      // Close the details modal if this transaction was selected.
+      setSelectedTransaction((previous) =>
+        previous?.id === transaction.id ? null : previous,
+      );
+    } catch (error) {
+      setDeleteError(
+        typeof error === "string"
+          ? error
+          : error?.msg || error?.message || "Unable to delete transaction.",
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  };
   const clearFilters = () => {
     setSearch("");
     setTypeFilter("ALL");
@@ -197,7 +297,22 @@ const TransactionList = ({ transactions = [] }) => {
               </div>
               <span className="bb-total-records">{items.length} shown</span>
             </div>
-
+            {deleteError && (
+              <div
+                className="bb-pf-feedback bb-pf-feedback-error mx-3 mb-3"
+                role="alert"
+              >
+                {deleteError}
+                <button
+                  type="button"
+                  className="ms-2"
+                  onClick={() => setDeleteError("")}
+                  aria-label="Dismiss error"
+                >
+                  ×
+                </button>
+              </div>
+            )}
             <div className="bb-ledger-toolbar">
               <div className="bb-search-wrap">
                 <span className="bb-search-icon" aria-hidden="true">
@@ -323,12 +438,10 @@ const TransactionList = ({ transactions = [] }) => {
                         <tr key={tx.id}>
                           <td>
                             <div className="bb-transaction-cell">
-                              <span
-                                className="bb-transaction-category-icon"
-                                style={{ "--category-color": category.color }}
-                              >
-                                {category.label.charAt(0)}
-                              </span>
+                              <CategoryIcon
+                                category={tx.category}
+                                type={tx.transaction_type}
+                              />
                               <div className="bb-transaction-copy">
                                 <strong>{tx.note || category.label}</strong>
                                 <span>
@@ -356,15 +469,32 @@ const TransactionList = ({ transactions = [] }) => {
                           </td>
                           <td className="text-end">{renderAmount(tx)}</td>
                           <td className="text-center">
-                            <button
-                              type="button"
-                              className="bb-action-btn"
-                              title="View transaction details"
-                              aria-label={`View details for ${tx.note || "transaction"}`}
-                              onClick={() => setSelectedTransaction(tx)}
-                            >
-                              <span aria-hidden="true">↗</span>
-                            </button>
+                            <div className="bb-row-actions">
+                              <button
+                                type="button"
+                                className="bb-action-btn"
+                                title="View transaction details"
+                                aria-label={`View details for ${tx.note || "transaction"}`}
+                                onClick={() => setSelectedTransaction(tx)}
+                              >
+                                <span aria-hidden="true">↗</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                className="bb-action-btn bb-delete-action"
+                                title="Delete transaction"
+                                aria-label={`Delete ${tx.note || "transaction"}`}
+                                disabled={deletingId === tx.id}
+                                onClick={() => handleDeleteTransaction(tx)}
+                              >
+                                {deletingId === tx.id ? (
+                                  <span className="bb-delete-spinner" />
+                                ) : (
+                                  <Trash2 size={16} />
+                                )}
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );
@@ -408,14 +538,31 @@ const TransactionList = ({ transactions = [] }) => {
                             {getTypeLabel(tx.transaction_type)}
                           </span>
                         </div>
-                        <button
-                          type="button"
-                          className="bb-action-btn"
-                          onClick={() => setSelectedTransaction(tx)}
-                          aria-label={`View details for ${tx.note || "transaction"}`}
-                        >
-                          ↗
-                        </button>
+                        <div className="bb-row-actions">
+                          <button
+                            type="button"
+                            className="bb-action-btn"
+                            onClick={() => setSelectedTransaction(tx)}
+                            aria-label={`View details for ${tx.note || "transaction"}`}
+                          >
+                            ↗
+                          </button>
+
+                          <button
+                            type="button"
+                            className="bb-action-btn bb-delete-action"
+                            disabled={deletingId === tx.id}
+                            onClick={() => handleDeleteTransaction(tx)}
+                            aria-label={`Delete ${tx.note || "transaction"}`}
+                            title="Delete transaction"
+                          >
+                            {deletingId === tx.id ? (
+                              <span className="bb-delete-spinner" />
+                            ) : (
+                              <Trash2 size={16} />
+                            )}
+                          </button>
+                        </div>
                       </div>
                       <div className="bb-mobile-tx-bottom">
                         <span>

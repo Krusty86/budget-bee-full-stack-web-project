@@ -198,7 +198,17 @@ svg {
   cursor: pointer;
   transition: var(--transition);
 }
+.fr-badge-icon svg {
+  display: block;
+  flex-shrink: 0;
+}
 
+.btn-ghost svg {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 5px;
+  flex-shrink: 0;
+}
 .btn-ghost:hover {
   background: var(--hover-bg);
   border-color: var(--border-gold);
@@ -264,6 +274,22 @@ svg {
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 
+  transition: var(--transition);
+}
+.fr-toolbar {
+  height: auto;
+  padding: 10px 14px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  -webkit-backdrop-filter: blur(18px);
+background: linear-gradient(
+    160deg,
+    rgba(24, 35, 56, 0.86) 0%,
+    rgba(13, 20, 36, 0.92) 100%
+  );
   transition: var(--transition);
 }
 
@@ -1319,18 +1345,42 @@ svg {
 }
 
 .bb-transaction-category-icon {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
   display: inline-flex;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
   align-items: center;
   justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--category-color) 35%, transparent);
-  border-radius: 12px;
+  border-radius: 13px;
+
   color: var(--category-color);
-  background: color-mix(in srgb, var(--category-color) 12%, transparent);
-  font-size: 0.82rem;
-  font-weight: 900;
+  background: color-mix(
+    in srgb,
+    var(--category-color) 13%,
+    transparent
+  );
+
+  border: 1px solid color-mix(
+    in srgb,
+    var(--category-color) 25%,
+    transparent
+  );
+
+  transition: all 0.25s ease;
+}
+
+.bb-transaction-category-icon svg {
+  display: block;
+}
+
+.bb-transaction-category-icon:hover {
+  background: color-mix(
+    in srgb,
+    var(--category-color) 22%,
+    transparent
+  );
+
+  transform: scale(1.06);
 }
 
 .bb-transaction-copy,
@@ -3109,4 +3159,45 @@ svg {
         opacity: 1;
         transform: translateY(0);
     }
+}
+
+
+/* Transaction row actions */
+.bb-row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.bb-delete-action {
+  color: #f87171 !important;
+  border-color: rgba(248, 113, 113, 0.2) !important;
+}
+
+.bb-delete-action:hover:not(:disabled) {
+  color: #fff !important;
+  background: rgba(248, 113, 113, 0.16) !important;
+  border-color: rgba(248, 113, 113, 0.5) !important;
+}
+
+.bb-delete-action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bb-delete-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(248, 113, 113, 0.25);
+  border-top-color: #f87171;
+  border-radius: 50%;
+  animation: bb-delete-spin 0.7s linear infinite;
+}
+
+@keyframes bb-delete-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

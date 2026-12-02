@@ -647,3 +647,32 @@
         transform: translateY(0);
     }
 }
+
+/* Profile Setting Email and Password Masking */
+.bb-pf-input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.bb-pf-visibility-btn {
+  position: absolute;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #b89b5e;
+  cursor: pointer;
+  padding: 6px;
+  transition: color 0.2s ease;
+}
+
+.bb-pf-visibility-btn:hover {
+  color: #e0bd70;
+}
+
+.bb-pf-input-group input {
+  padding-right: 42px;
+}

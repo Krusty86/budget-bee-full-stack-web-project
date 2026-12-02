@@ -12,6 +12,7 @@ import com.hmi.exp_inc_tracker.entity.FinancialAccount;
 import com.hmi.exp_inc_tracker.entity.Subscription;
 import com.hmi.exp_inc_tracker.entity.Transaction;
 import com.hmi.exp_inc_tracker.entity.User;
+import com.hmi.exp_inc_tracker.enums.BillingCycle;
 import com.hmi.exp_inc_tracker.enums.TransactionCategory;
 import com.hmi.exp_inc_tracker.enums.TransactionType;
 import com.hmi.exp_inc_tracker.exception.BadRequestException;
@@ -29,300 +30,398 @@ import lombok.RequiredArgsConstructor;
 @Transactional
 public class TransactionServiceImpl implements TransactionService {
 
-    private final TransactionRepository transactionRepo;
-    private final FinancialAccountRepository accountRepo;
-    private final SubscriptionRepository subscriptionRepo;
-    private final BudgetService budgetService;
+	private final TransactionRepository transactionRepo;
+	private final FinancialAccountRepository accountRepo;
+	private final SubscriptionRepository subscriptionRepo;
+	private final BudgetService budgetService;
 
-    @Override
-    public Transaction createTransaction(Transaction request, User user) {
-        validateUser(user);
+	@Override
+	public Transaction createTransaction(Transaction request, User user) {
+		validateUser(user);
 
-        Transaction transaction = buildTransaction(request, user);
-        applyBalanceEffect(transaction, user);
+		Transaction transaction = buildTransaction(request, user);
+		applyBalanceEffect(transaction, user);
+		Transaction saved = transactionRepo.save(transaction);
 
-        Transaction saved = transactionRepo.save(transaction);
-        budgetService.recalculateUserBudgets(user);
+		if (saved.getTransaction_type() == TransactionType.SUBSCRIPTION && saved.getSubscription() != null) {
 
-        return saved;
-    }
+			Subscription subscription = saved.getSubscription();
 
-    @Override
-    public Transaction updateTransaction(Long id, Transaction request, User user) {
-        validateUser(user);
+			subscription.setNextPaymentDate(
+					advanceBillingDate(subscription.getNextPaymentDate(), subscription.getBillingCycle()));
 
-        Transaction existing = transactionRepo.findByIdAndUserId(id, user.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
+			subscriptionRepo.save(subscription);
+		}
 
-        // Reverse the old effect first. The database transaction rolls this back
-        // automatically if validation or application of the new transaction fails.
-        reverseBalanceEffect(existing, user);
+		budgetService.recalculateUserBudgets(user);
 
-        Transaction replacement = buildTransaction(request, user);
-        replacement.setId(existing.getId());
-        replacement.setCreatedAt(existing.getCreatedAt());
-        replacement.setDeletedAt(existing.getDeletedAt());
+		return saved;
+	}
 
-        applyBalanceEffect(replacement, user);
+	@Override
+	public Transaction updateTransaction(Long id, Transaction request, User user) {
+		validateUser(user);
 
-        Transaction saved = transactionRepo.save(replacement);
-        budgetService.recalculateUserBudgets(user);
+		Transaction existing = transactionRepo.findByIdAndUserId(id, user.getId())
+				.orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
 
-        return saved;
-    }
+		// Reverse the old effect first. The database transaction rolls this back
+		// automatically if validation or application of the new transaction fails.
+		reverseBalanceEffect(existing, user);
 
-    @Override
-    public void deleteTransaction(Long id, User user) {
-        validateUser(user);
+		Transaction replacement = buildTransaction(request, user);
+		replacement.setId(existing.getId());
+		replacement.setCreatedAt(existing.getCreatedAt());
+		replacement.setDeletedAt(existing.getDeletedAt());
 
-        Transaction transaction = transactionRepo.findByIdAndUserId(id, user.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
+		applyBalanceEffect(replacement, user);
 
-        reverseBalanceEffect(transaction, user);
-        transactionRepo.delete(transaction);
+		Transaction saved = transactionRepo.save(replacement);
+		Subscription oldSubscription = existing.getSubscription();
 
-        budgetService.recalculateUserBudgets(user);
-    }
+		reverseBalanceEffect(existing, user);
 
-    @Override
-    @Transactional(readOnly = true)
-    public Transaction getTransaction(Long id, User user) {
-        validateUser(user);
+		Transaction updated = buildTransaction(request, user);
 
-        return transactionRepo.findByIdAndUserId(id, user.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
-    }
+		updated.setId(existing.getId());
+		updated.setCreatedAt(existing.getCreatedAt());
+		updated.setDeletedAt(existing.getDeletedAt());
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<Transaction> getAllTransactions(User user) {
-        validateUser(user);
-        return transactionRepo.findAllByUserIdOrderByTransactionDateDesc(user.getId());
-    }
+		applyBalanceEffect(updated, user);
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<Transaction> getTransactionsByCategory(
-            TransactionCategory category, User user) {
-        validateUser(user);
+		// Recalculate the old subscription if the transaction was linked to one.
+		if (oldSubscription != null) {
+			oldSubscription.setNextPaymentDate(calculateNextPaymentDate(oldSubscription));
 
-        if (category == null) {
-            throw new BadRequestException("Transaction category is required");
-        }
+			subscriptionRepo.save(oldSubscription);
+		}
 
-        return transactionRepo.findAllByUserIdAndCategoryOrderByTransactionDateDesc(
-                user.getId(), category);
-    }
+		// Recalculate the new subscription if it is different.
+		Subscription newSubscription = saved.getSubscription();
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<Transaction> getTransactionsByType(
-            TransactionType type, User user) {
-        validateUser(user);
+		if (newSubscription != null
+				&& (oldSubscription == null || !oldSubscription.getId().equals(newSubscription.getId()))) {
 
-        if (type == null) {
-            throw new BadRequestException("Transaction type is required");
-        }
+			newSubscription.setNextPaymentDate(calculateNextPaymentDate(newSubscription));
 
-        return transactionRepo.findAllByUserIdAndTransactionTypeOrderByTransactionDateDesc(
-                user.getId(), type);
-    }
+			subscriptionRepo.save(newSubscription);
+		}
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<Transaction> getTransactionsByDateRange(
-            LocalDate startDate, LocalDate endDate, User user) {
-        validateUser(user);
+		budgetService.recalculateUserBudgets(user);
 
-        if (startDate == null || endDate == null) {
-            throw new BadRequestException("Start date and end date are required");
-        }
-        if (endDate.isBefore(startDate)) {
-            throw new BadRequestException("End date cannot be before start date");
-        }
+		return saved;
 
-        return transactionRepo.findAllByUserIdAndTransactionDateBetweenOrderByTransactionDateDesc(
-                user.getId(), startDate, endDate);
-    }
+	}
 
-    private Transaction buildTransaction(Transaction request, User user) {
-        if (request == null) {
-            throw new BadRequestException("Transaction details are required");
-        }
-        if (request.getTransaction_type() == null) {
-            throw new BadRequestException("Transaction type is required");
-        }
-        if (request.getAmount() == null
-                || request.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new BadRequestException("Transaction amount must be greater than zero");
-        }
-        if (request.getTransactionDate() == null) {
-            throw new BadRequestException("Transaction date is required");
-        }
+	@Override
+	public void deleteTransaction(Long id, User user) {
+		validateUser(user);
 
-        Transaction transaction = new Transaction();
-        transaction.setTransaction_type(request.getTransaction_type());
-        transaction.setAmount(request.getAmount());
-        transaction.setTransactionDate(request.getTransactionDate());
-        transaction.setNote(request.getNote());
-        transaction.setUser(user);
+		Transaction transaction = transactionRepo.findByIdAndUserId(id, user.getId())
+				.orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
+		Subscription subscription = transaction.getSubscription();
+		reverseBalanceEffect(transaction, user);
+		transactionRepo.delete(transaction);
+		if (subscription != null) {
+			subscription.setNextPaymentDate(calculateNextPaymentDate(subscription));
 
-        TransactionType type = request.getTransaction_type();
+			subscriptionRepo.save(subscription);
+		}
+		budgetService.recalculateUserBudgets(user);
+	}
 
-        switch (type) {
-            case EXPENSE, SUBSCRIPTION -> {
-                if (request.getFrom_account() == null
-                        || request.getFrom_account().getId() == null) {
-                    throw new BadRequestException(
-                            "A source account is required for an expense");
-                }
-                if (request.getTo_account() != null) {
-                    throw new BadRequestException(
-                            "An expense cannot have a destination account");
-                }
-                if (request.getCategory() == null) {
-                    throw new BadRequestException(
-                            "A category is required for an expense");
-                }
+	@Override
+	@Transactional(readOnly = true)
+	public Transaction getTransaction(Long id, User user) {
+		validateUser(user);
 
-                FinancialAccount from = getOwnedAccount(
-                        request.getFrom_account().getId(), user);
-                transaction.setFrom_account(from);
-                transaction.setCategory(request.getCategory());
+		return transactionRepo.findByIdAndUserId(id, user.getId())
+				.orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
+	}
 
-                if (request.getSubscription() != null) {
-                    if (request.getSubscription().getId() == null) {
-                        throw new BadRequestException("Invalid subscription reference");
-                    }
-                    Subscription subscription = subscriptionRepo
-                            .findByIdAndUserId(
-                                    request.getSubscription().getId(), user.getId())
-                            .orElseThrow(() ->
-                                    new ResourceNotFoundException("Subscription not found"));
-                    transaction.setSubscription(subscription);
-                }
-            }
-            case INCOME -> {
-                if (request.getTo_account() == null
-                        || request.getTo_account().getId() == null) {
-                    throw new BadRequestException(
-                            "A destination account is required for income");
-                }
-                if (request.getFrom_account() != null) {
-                    throw new BadRequestException(
-                            "Income cannot have a source account");
-                }
+	@Override
+	@Transactional(readOnly = true)
+	public List<Transaction> getAllTransactions(User user) {
+		validateUser(user);
+		return transactionRepo.findAllByUserIdOrderByTransactionDateDesc(user.getId());
+	}
 
-                FinancialAccount to = getOwnedAccount(
-                        request.getTo_account().getId(), user);
-                transaction.setTo_account(to);
-                transaction.setCategory(request.getCategory());
+	@Override
+	@Transactional(readOnly = true)
+	public List<Transaction> getTransactionsByCategory(TransactionCategory category, User user) {
+		validateUser(user);
 
-                if (request.getSubscription() != null) {
-                    throw new BadRequestException(
-                            "Income cannot be linked to a subscription");
-                }
-            }
-            case TRANSFER -> {
-                if (request.getFrom_account() == null
-                        || request.getFrom_account().getId() == null
-                        || request.getTo_account() == null
-                        || request.getTo_account().getId() == null) {
-                    throw new BadRequestException(
-                            "Both source and destination accounts are required for a transfer");
-                }
+		if (category == null) {
+			throw new BadRequestException("Transaction category is required");
+		}
 
-                FinancialAccount from = getOwnedAccount(
-                        request.getFrom_account().getId(), user);
-                FinancialAccount to = getOwnedAccount(
-                        request.getTo_account().getId(), user);
+		return transactionRepo.findAllByUserIdAndCategoryOrderByTransactionDateDesc(user.getId(), category);
+	}
 
-                if (Objects.equals(from.getId(), to.getId())) {
-                    throw new BadRequestException(
-                            "Source and destination accounts must be different");
-                }
-                if (from.getCurrency() == null || to.getCurrency() == null
-                        || !from.getCurrency().equalsIgnoreCase(to.getCurrency())) {
-                    throw new BadRequestException(
-                            "Transfers between different currencies are not supported");
-                }
-                if (request.getSubscription() != null) {
-                    throw new BadRequestException(
-                            "A transfer cannot be linked to a subscription");
-                }
+	@Override
+	@Transactional(readOnly = true)
+	public List<Transaction> getTransactionsByType(TransactionType type, User user) {
+		validateUser(user);
 
-                transaction.setFrom_account(from);
-                transaction.setTo_account(to);
-                transaction.setCategory(null);
-            }
-        }
+		if (type == null) {
+			throw new BadRequestException("Transaction type is required");
+		}
 
-        return transaction;
-    }
+		return transactionRepo.findAllByUserIdAndTransactionTypeOrderByTransactionDateDesc(user.getId(), type);
+	}
 
-    private FinancialAccount getOwnedAccount(Long accountId, User user) {
-        return accountRepo.findByIdAndUserId(accountId, user.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Financial account not found"));
-    }
+	@Override
+	@Transactional(readOnly = true)
+	public List<Transaction> getTransactionsByDateRange(LocalDate startDate, LocalDate endDate, User user) {
+		validateUser(user);
 
-    private void applyBalanceEffect(Transaction transaction, User user) {
-        BigDecimal amount = transaction.getAmount();
+		if (startDate == null || endDate == null) {
+			throw new BadRequestException("Start date and end date are required");
+		}
+		if (endDate.isBefore(startDate)) {
+			throw new BadRequestException("End date cannot be before start date");
+		}
 
-        switch (transaction.getTransaction_type()) {
-            case EXPENSE, SUBSCRIPTION ->
-                    adjustBalance(transaction.getFrom_account(), amount.negate(), user);
-            case INCOME ->
-                    adjustBalance(transaction.getTo_account(), amount, user);
-            case TRANSFER -> {
-                adjustBalance(transaction.getFrom_account(), amount.negate(), user);
-                adjustBalance(transaction.getTo_account(), amount, user);
-            }
-        }
-    }
+		return transactionRepo.findAllByUserIdAndTransactionDateBetweenOrderByTransactionDateDesc(user.getId(),
+				startDate, endDate);
+	}
 
-    private void reverseBalanceEffect(Transaction transaction, User user) {
-        BigDecimal amount = transaction.getAmount();
+	private Transaction buildTransaction(Transaction request, User user) {
+		
+		if (request == null) {
+			throw new BadRequestException("Transaction details are required");
+		}
+		if (request.getTransaction_type() == null) {
+			throw new BadRequestException("Transaction type is required");
+		}
+		if (request.getAmount() == null || request.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+			throw new BadRequestException("Transaction amount must be greater than zero");
+		}
+		if (request.getTransactionDate() == null) {
+			throw new BadRequestException("Transaction date is required");
+		}
 
-        switch (transaction.getTransaction_type()) {
-            case EXPENSE, SUBSCRIPTION ->
-                    adjustBalance(transaction.getFrom_account(), amount, user);
-            case INCOME ->
-                    adjustBalance(transaction.getTo_account(), amount.negate(), user);
-            case TRANSFER -> {
-                adjustBalance(transaction.getFrom_account(), amount, user);
-                adjustBalance(transaction.getTo_account(), amount.negate(), user);
-            }
-        }
-    }
+		Transaction transaction = new Transaction();
+		transaction.setTransaction_type(request.getTransaction_type());
+		transaction.setAmount(request.getAmount());
+		transaction.setTransactionDate(request.getTransactionDate());
+		transaction.setNote(request.getNote());
+		transaction.setUser(user);
 
-    private void adjustBalance(FinancialAccount account, BigDecimal delta, User user) {
-        if (account == null) {
-            throw new BadRequestException("Transaction account is missing");
-        }
+		TransactionType type = request.getTransaction_type();
+		if (type == TransactionType.SUBSCRIPTION) {
 
-        if (account.getUser() == null
-                || !user.getId().equals(account.getUser().getId())) {
-            throw new BadRequestException("Transaction account does not belong to this user");
-        }
+		    if (request.getSubscription() == null
+		            || request.getSubscription().getId() == null) {
+		        throw new BadRequestException(
+		                "Subscription is required for subscription transactions"
+		        );
+		    }
 
-        BigDecimal currentBalance = account.getBalance() == null
-                ? BigDecimal.ZERO
-                : account.getBalance();
+		    Subscription subscription = subscriptionRepo
+		            .findByIdAndUserId(
+		                    request.getSubscription().getId(),
+		                    user.getId()
+		            )
+		            .orElseThrow(() ->
+		                    new ResourceNotFoundException("Subscription not found")
+		            );
 
-        BigDecimal updatedBalance = currentBalance.add(delta);
+		    transaction.setSubscription(subscription);
 
-        if (updatedBalance.compareTo(BigDecimal.ZERO) < 0) {
-            throw new BadRequestException(
-                    "Insufficient balance in account: " + account.getAccname());
-        }
+		} else {
+		    transaction.setSubscription(null);
+		}
+		switch (type) {
+		case EXPENSE, SUBSCRIPTION -> {
+			if (request.getFrom_account() == null || request.getFrom_account().getId() == null) {
+				throw new BadRequestException("A source account is required for an expense");
+			}
+			if (request.getTo_account() != null) {
+				throw new BadRequestException("An expense cannot have a destination account");
+			}
+			if (request.getCategory() == null) {
+				throw new BadRequestException("A category is required for an expense");
+			}
 
-        account.setBalance(updatedBalance);
-        accountRepo.save(account);
-    }
+			FinancialAccount from = getOwnedAccount(request.getFrom_account().getId(), user);
+			transaction.setFrom_account(from);
+			transaction.setCategory(request.getCategory());
 
-    private void validateUser(User user) {
-        if (user == null || user.getId() == null) {
-            throw new BadRequestException("Authenticated user is required");
-        }
-    }
+			if (request.getSubscription() != null) {
+				if (request.getSubscription().getId() == null) {
+					throw new BadRequestException("Invalid subscription reference");
+				}
+				Subscription subscription = subscriptionRepo
+						.findByIdAndUserId(request.getSubscription().getId(), user.getId())
+						.orElseThrow(() -> new ResourceNotFoundException("Subscription not found"));
+				transaction.setSubscription(subscription);
+			}
+		}
+		case INCOME -> {
+			if (request.getTo_account() == null || request.getTo_account().getId() == null) {
+				throw new BadRequestException("A destination account is required for income");
+			}
+			if (request.getFrom_account() != null) {
+				throw new BadRequestException("Income cannot have a source account");
+			}
+
+			FinancialAccount to = getOwnedAccount(request.getTo_account().getId(), user);
+			transaction.setTo_account(to);
+			transaction.setCategory(request.getCategory());
+
+			if (request.getSubscription() != null) {
+				throw new BadRequestException("Income cannot be linked to a subscription");
+			}
+		}
+		case TRANSFER -> {
+			if (request.getFrom_account() == null || request.getFrom_account().getId() == null
+					|| request.getTo_account() == null || request.getTo_account().getId() == null) {
+				throw new BadRequestException("Both source and destination accounts are required for a transfer");
+			}
+
+			FinancialAccount from = getOwnedAccount(request.getFrom_account().getId(), user);
+			FinancialAccount to = getOwnedAccount(request.getTo_account().getId(), user);
+
+			if (Objects.equals(from.getId(), to.getId())) {
+				throw new BadRequestException("Source and destination accounts must be different");
+			}
+			if (from.getCurrency() == null || to.getCurrency() == null
+					|| !from.getCurrency().equalsIgnoreCase(to.getCurrency())) {
+				throw new BadRequestException("Transfers between different currencies are not supported");
+			}
+			if (request.getSubscription() != null) {
+				throw new BadRequestException("A transfer cannot be linked to a subscription");
+			}
+
+			transaction.setFrom_account(from);
+			transaction.setTo_account(to);
+			transaction.setCategory(null);
+		}
+		}
+
+		return transaction;
+	}
+
+	private FinancialAccount getOwnedAccount(Long accountId, User user) {
+		return accountRepo.findByIdAndUserId(accountId, user.getId())
+				.orElseThrow(() -> new ResourceNotFoundException("Financial account not found"));
+	}
+
+	private void applyBalanceEffect(Transaction transaction, User user) {
+		BigDecimal amount = transaction.getAmount();
+
+		switch (transaction.getTransaction_type()) {
+		case EXPENSE, SUBSCRIPTION -> adjustBalance(transaction.getFrom_account(), amount.negate(), user);
+		case INCOME -> adjustBalance(transaction.getTo_account(), amount, user);
+		case TRANSFER -> {
+			adjustBalance(transaction.getFrom_account(), amount.negate(), user);
+			adjustBalance(transaction.getTo_account(), amount, user);
+		}
+		}
+	}
+
+	private void reverseBalanceEffect(Transaction transaction, User user) {
+		BigDecimal amount = transaction.getAmount();
+
+		switch (transaction.getTransaction_type()) {
+		case EXPENSE, SUBSCRIPTION -> adjustBalance(transaction.getFrom_account(), amount, user);
+		case INCOME -> adjustBalance(transaction.getTo_account(), amount.negate(), user);
+		case TRANSFER -> {
+			adjustBalance(transaction.getFrom_account(), amount, user);
+			adjustBalance(transaction.getTo_account(), amount.negate(), user);
+		}
+		}
+	}
+
+	private void adjustBalance(FinancialAccount account, BigDecimal delta, User user) {
+		if (account == null) {
+			throw new BadRequestException("Transaction account is missing");
+		}
+
+		if (account.getUser() == null || !user.getId().equals(account.getUser().getId())) {
+			throw new BadRequestException("Transaction account does not belong to this user");
+		}
+
+		BigDecimal currentBalance = account.getBalance() == null ? BigDecimal.ZERO : account.getBalance();
+
+		BigDecimal updatedBalance = currentBalance.add(delta);
+
+		if (updatedBalance.compareTo(BigDecimal.ZERO) < 0) {
+			throw new BadRequestException("Insufficient balance in account: " + account.getAccname());
+		}
+
+		account.setBalance(updatedBalance);
+		accountRepo.save(account);
+	}
+
+	private void validateUser(User user) {
+		if (user == null || user.getId() == null) {
+			throw new BadRequestException("Authenticated user is required");
+		}
+	}
+	// Subscription Next Payment Date
+
+	private void advanceSubscriptionPayment(Subscription subscription) {
+		if (subscription == null) {
+			return;
+		}
+
+		LocalDate nextPayment = subscription.getNextPaymentDate();
+
+		if (nextPayment == null) {
+			throw new BadRequestException("Subscription next payment date is missing");
+		}
+
+		switch (subscription.getBillingCycle()) {
+		case DAILY -> subscription.setNextPaymentDate(nextPayment.plusDays(1));
+		case WEEKLY -> subscription.setNextPaymentDate(nextPayment.plusWeeks(1));
+		case MONTHLY -> subscription.setNextPaymentDate(nextPayment.plusMonths(1));
+		case YEARLY -> subscription.setNextPaymentDate(nextPayment.plusYears(1));
+		default -> throw new BadRequestException("Unsupported subscription billing cycle");
+		}
+
+		subscriptionRepo.save(subscription);
+	}
+
+	private LocalDate advanceBillingDate(LocalDate date, BillingCycle billingCycle) {
+
+		return switch (billingCycle) {
+		case DAILY -> date.plusDays(1);
+		case WEEKLY -> date.plusWeeks(1);
+		case MONTHLY -> date.plusMonths(1);
+		case YEARLY -> date.plusYears(1);
+		};
+	}
+
+	private LocalDate calculateNextPaymentDate(Subscription subscription) {
+
+		LocalDate nextPaymentDate = subscription.getNextPaymentDate();
+
+		if (nextPaymentDate == null) {
+			return null;
+		}
+
+		List<Transaction> subscriptionTransactions = transactionRepo.findBySubscriptionAndUser(subscription,
+				subscription.getUser());
+
+		// Find the latest recorded subscription payment.
+		LocalDate latestPaymentDate = subscriptionTransactions.stream()
+				.filter(t -> t.getTransaction_type() == TransactionType.SUBSCRIPTION)
+				.map(Transaction::getTransactionDate).filter(Objects::nonNull).max(LocalDate::compareTo).orElse(null);
+
+		if (latestPaymentDate == null) {
+			return nextPaymentDate;
+		}
+
+		// Advance the next payment date until it is after the latest payment.
+		LocalDate calculatedDate = nextPaymentDate;
+
+		while (!calculatedDate.isAfter(latestPaymentDate)) {
+			calculatedDate = advanceBillingDate(calculatedDate, subscription.getBillingCycle());
+		}
+
+		return calculatedDate;
+	}
+
 }

@@ -55,7 +55,7 @@ public class SecurityConfig {
 		CorsConfiguration configuration = new CorsConfiguration();
 		// Use pattern matching for origin safety
 		configuration.setAllowedOriginPatterns(
-				List.of("http://localhost:5173", "http://localhost:3000", "http://localhost:5174"));
+				List.of("http://localhost:5173", "http://localhost:3000", "http://localhost:5174","http://192.168.*.*:5173"));
 		configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
 		configuration.setAllowedHeaders(List.of("*"));
 		configuration.setExposedHeaders(List.of("Authorization"));

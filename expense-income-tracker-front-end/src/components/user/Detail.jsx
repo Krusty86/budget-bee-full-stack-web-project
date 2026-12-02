@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import "../../assets/css/profile.css";
+import { Eye, EyeOff } from "lucide-react";
 import {
   fetchUserProfile,
   updateUserProfile,
@@ -23,7 +24,23 @@ const Detail = () => {
   const successDetail = useSelector(selectUserSuccessMessage);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+  // to mask email and phone
+  const maskEmail = (email = "") => {
+    if (!email || !email.includes("@")) return email;
 
+    const [name, domain] = email.split("@");
+
+    return `${name.slice(0, 2)}${"*".repeat(Math.max(4, name.length - 2))}@${domain}`;
+  };
+
+  const maskPhone = (phone = "") => {
+    if (!phone) return "";
+
+    if (phone.length <= 4) return "*".repeat(phone.length);
+
+    return `${phone.slice(0, 3)}${"*".repeat(phone.length - 5)}${phone.slice(-2)}`;
+  };
+  const [showSensitive, setShowSensitive] = useState(false);
   useEffect(() => {
     dispatch(fetchUserProfile());
 
@@ -140,19 +157,34 @@ const Detail = () => {
                   </div>
                   <div className="col-12 col-md-6">
                     <label htmlFor="bb-pf-phone" className="bb-pf-label">
-                      <span>Phone No.</span>
+                      Phone No.
                       <span className="bb-pf-tag-edit">Editable</span>
                     </label>
-                    <input
-                      id="bb-pf-phone"
-                      name="phone"
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      maxLength={20}
-                      placeholder="Phone number"
-                      className="bb-pf-input"
-                    />
+
+                    <div className="bb-pf-input-group">
+                      <input
+                        id="bb-pf-phone"
+                        type="tel"
+                        value={showSensitive ? phone : maskPhone(phone)}
+                        onChange={(e) => setPhone(e.target.value)}
+                        maxLength={20}
+                        placeholder="Phone number"
+                        className="bb-pf-input"
+                      />
+
+                      <button
+                        type="button"
+                        className="bb-pf-visibility-btn"
+                        onClick={() => setShowSensitive((prev) => !prev)}
+                        aria-label={showSensitive ? "Hide phone" : "Show phone"}
+                      >
+                        {showSensitive ? (
+                          <EyeOff size={18} />
+                        ) : (
+                          <Eye size={18} />
+                        )}
+                      </button>
+                    </div>
                   </div>
                   <div className="col-12 col-md-6">
                     <label htmlFor="bb-pf-user-name" className="bb-pf-label">
@@ -174,14 +206,33 @@ const Detail = () => {
                     <label htmlFor="bb-pf-email" className="bb-pf-label">
                       Email Address
                     </label>
-                    <input
-                      id="bb-pf-email"
-                      type="email"
-                      value={profile?.email || ""}
-                      readOnly
-                      aria-readonly="true"
-                      className="bb-pf-readonly-field"
-                    />
+
+                    <div className="bb-pf-input-group">
+                      <input
+                        id="bb-pf-email"
+                        type="text"
+                        value={
+                          showSensitive
+                            ? profile?.email || ""
+                            : maskEmail(profile?.email || "")
+                        }
+                        readOnly
+                        className="bb-pf-readonly-field"
+                      />
+
+                      <button
+                        type="button"
+                        className="bb-pf-visibility-btn"
+                        onClick={() => setShowSensitive((prev) => !prev)}
+                        aria-label={showSensitive ? "Hide email" : "Show email"}
+                      >
+                        {showSensitive ? (
+                          <EyeOff size={18} />
+                        ) : (
+                          <Eye size={18} />
+                        )}
+                      </button>
+                    </div>
                   </div>
                   <div className="col-12 col-sm-6">
                     <div className="bb-pf-stat-tile">

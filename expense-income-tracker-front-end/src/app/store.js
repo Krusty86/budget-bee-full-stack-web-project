@@ -6,6 +6,8 @@ import transactionReducer from "../reducers/TransactionSlice";
 import taskListReducer from "../reducers/TaskListSlice";
 import subscriptionReducer from "../reducers/SubscriptionSlice";
 import userReducer from "../reducers/UserSlice";
+import paymentReminderReducer from "../reducers/PaymentReminderSlice";
+import statisticsReducer from "../reducers/StatisticsSlice";
 
 const store = configureStore({
   reducer: {
@@ -16,6 +18,9 @@ const store = configureStore({
     taskLists: taskListReducer,
     subscriptions: subscriptionReducer,
     user:userReducer,
+     paymentReminders: paymentReminderReducer,
+     statistics: statisticsReducer,
+
   },
 });
 

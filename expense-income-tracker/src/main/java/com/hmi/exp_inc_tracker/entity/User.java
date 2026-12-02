@@ -2,6 +2,8 @@ package com.hmi.exp_inc_tracker.entity;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -46,6 +48,7 @@ public class User extends BaseEntity{
 	private List<TaskList> tasklists;
 	
 	@OneToMany(mappedBy = "user")
+	@JsonIgnore
 	private List<PasswordResetToken> passwordresettokens;
 	
 	@OneToMany(mappedBy = "user")

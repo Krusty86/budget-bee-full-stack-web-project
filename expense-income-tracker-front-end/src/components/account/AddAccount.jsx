@@ -1,13 +1,21 @@
+
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { addAccount } from "../../reducers/AccountSlice";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+
 import {
-  selectAccountLoading,
+  addAccount,
+  clearAccountError,
+  editAccount,
+  fetchAccountById,
+} from "../../reducers/AccountSlice";
+
+import {
+  selectAccountById,
   selectAccountError,
+  selectAccountLoading,
 } from "../../selectors/accountSelector";
 
-// account types from backend
 const ACCOUNT_TYPES = [
   {
     value: "CASH",
@@ -116,22 +124,36 @@ const PREVIEW_STYLES = `
 const formatPreviewBalance = (rawBalance, currency) => {
   const num = Number(rawBalance);
   const cleanCurrency = (currency || "").trim().toUpperCase();
+
   if (rawBalance === "" || Number.isNaN(num)) {
     return cleanCurrency ? `0.00 ${cleanCurrency}` : "0.00";
   }
+
   const formatted = num.toLocaleString(undefined, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
+
   return cleanCurrency ? `${formatted} ${cleanCurrency}` : formatted;
 };
 
 const AddAccount = () => {
+  const { id } = useParams();
+  const isEditMode = Boolean(id);
+  const numericId = id ? Number(id) : null;
+
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const loading = useSelector(selectAccountLoading);
   const error = useSelector(selectAccountError);
+
+  const storeAccount = useSelector((state) =>
+    numericId != null ? selectAccountById(state, numericId) : null
+  );
+
+  const initialAccount = location.state?.account || storeAccount || null;
 
   const [formData, setFormData] = useState({
     accname: "",
@@ -146,6 +168,7 @@ const AddAccount = () => {
 
   useEffect(() => {
     const styleId = "budgetbee-add-account-preview-styles";
+
     if (!document.getElementById(styleId)) {
       const styleEl = document.createElement("style");
       styleEl.id = styleId;
@@ -154,14 +177,48 @@ const AddAccount = () => {
     }
   }, []);
 
+  useEffect(() => {
+    dispatch(clearAccountError());
+  }, [dispatch, id]);
+
+  useEffect(() => {
+    if (isEditMode && numericId != null && !initialAccount) {
+      dispatch(fetchAccountById(numericId));
+    }
+  }, [dispatch, isEditMode, numericId, initialAccount]);
+
+  useEffect(() => {
+    if (isEditMode && initialAccount) {
+      setFormData({
+        accname: initialAccount.accname ?? "",
+        account_type: initialAccount.account_type || "CASH",
+        currency: initialAccount.currency || "MMK",
+        balance:
+          initialAccount.balance !== undefined &&
+          initialAccount.balance !== null
+            ? String(initialAccount.balance)
+            : "0.00",
+      });
+    } else if (!isEditMode) {
+      setFormData({
+        accname: "",
+        account_type: "CASH",
+        currency: "MMK",
+        balance: "0.00",
+      });
+    }
+  }, [isEditMode, initialAccount]);
+
   const triggerPreviewPulse = () => {
     setPulseKey((k) => k + 1);
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     setValidationError("");
     triggerPreviewPulse();
+
     setFormData((prev) => ({
       ...prev,
       [name]: value,
@@ -171,6 +228,7 @@ const AddAccount = () => {
   const handleQuickCurrency = (cur) => {
     setValidationError("");
     triggerPreviewPulse();
+
     setFormData((prev) => ({
       ...prev,
       currency: cur,
@@ -179,6 +237,7 @@ const AddAccount = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     if (submitting || loading) return;
 
     if (!formData.accname.trim()) {
@@ -187,12 +246,19 @@ const AddAccount = () => {
     }
 
     const numericBalance = Number(formData.balance);
+
     if (formData.balance === "" || Number.isNaN(numericBalance)) {
-      setValidationError("Please enter a valid opening balance.");
+      setValidationError("Please enter a valid balance.");
+      return;
+    }
+
+    if (numericBalance < 0) {
+      setValidationError("Balance cannot be negative.");
       return;
     }
 
     const payload = {
+      ...(isEditMode && numericId != null ? { id: numericId } : {}),
       accname: formData.accname.trim(),
       account_type: formData.account_type,
       currency: formData.currency.trim().toUpperCase(),
@@ -200,10 +266,22 @@ const AddAccount = () => {
     };
 
     setSubmitting(true);
+
     try {
-      const resultAction = await dispatch(addAccount(payload));
-      if (addAccount.fulfilled.match(resultAction)) {
-        navigate("/accounts");
+      if (isEditMode) {
+        const resultAction = await dispatch(
+          editAccount({ id: numericId, account: payload })
+        );
+
+        if (editAccount.fulfilled.match(resultAction)) {
+          navigate("/accounts");
+        }
+      } else {
+        const resultAction = await dispatch(addAccount(payload));
+
+        if (addAccount.fulfilled.match(resultAction)) {
+          navigate("/accounts");
+        }
       }
     } finally {
       setSubmitting(false);
@@ -211,19 +289,27 @@ const AddAccount = () => {
   };
 
   const isBusy = loading || submitting;
+
   const selectedTypeMeta =
     ACCOUNT_TYPES.find((t) => t.value === formData.account_type) ||
     ACCOUNT_TYPES[0];
+
   const activeCurrency = (formData.currency || "MMK").trim().toUpperCase();
 
   return (
     <div className="container-fluid px-0">
-      {/* Top Heading & Back Button */}
+
+      {/* HEADER */}
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
         <div>
-          <h1 className="dashboard-title mb-1">Add Account</h1>
+          <h1 className="dashboard-title mb-1">
+            {isEditMode ? "Modify Account" : "Add Account"}
+          </h1>
+
           <div className="fr-caption">
-            Create a new financial account for tracking income and expenses
+            {isEditMode
+              ? "Update account details, balance, or settings"
+              : "Create a new financial account for tracking income and expenses"}
           </div>
         </div>
 
@@ -237,7 +323,8 @@ const AddAccount = () => {
       </div>
 
       <div className="row g-4 align-items-start">
-        {/* Left Column: Live Card Preview & Helpful Notes */}
+
+        {/* LEFT COLUMN */}
         <div className="col-12 col-lg-5">
           <div
             key={pulseKey}
@@ -248,6 +335,7 @@ const AddAccount = () => {
 
             <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
               <span className="gold-badge">Live Card Preview</span>
+
               <span className="fr-pill-tag fr-tag-budget">
                 {selectedTypeMeta.badge}
               </span>
@@ -260,50 +348,63 @@ const AddAccount = () => {
                   aria-hidden="true"
                 />
               </div>
+
               <div className="min-w-0">
                 <div className="fr-label text-truncate">
                   {formData.accname.trim() || "Untitled Account"}
                 </div>
+
                 <div className="fr-subtag">
                   Currency: {activeCurrency || "—"} • {selectedTypeMeta.label}
                 </div>
               </div>
             </div>
 
-            <div className="fr-caption mb-1">Opening Balance</div>
+            <div className="fr-caption mb-1">
+              {isEditMode ? "Current Balance" : "Opening Balance"}
+            </div>
+
             <div className="fr-value fr-value-gold mb-2">
               {formatPreviewBalance(formData.balance, activeCurrency)}
             </div>
+
             <div className="fr-subtag">{selectedTypeMeta.hint}</div>
           </div>
 
-          {/* Tips & Quick Currency */}
+          {/* TIPS */}
           <div className="fr-box-acc p-4">
             <div className="fr-top-glow fr-glow-income" />
+
             <div className="fr-label mb-2">Quick Setup Notes</div>
+
             <div className="fr-caption mb-3">
-              Your new account will appear immediately in your account list and
-              become available for records and budgets.
+              {isEditMode
+                ? "Changes apply immediately to your account card and future transactions."
+                : "Your new account will appear immediately in your account list and become available for records and budgets."}
             </div>
 
             <div className="d-flex flex-column gap-2 mb-3">
               <div className="bb-tip-row">
                 <span className="fr-pill-tag fr-tag-income">TIP</span>
+
                 <span className="fr-caption">
                   Use clear names like <strong>KBZPay Main</strong> or{" "}
                   <strong>Cash Wallet</strong> to spot balances fast.
                 </span>
               </div>
+
               <div className="bb-tip-row">
                 <span className="fr-pill-tag fr-tag-budget">NOTE</span>
+
                 <span className="fr-caption">
-                  Choose the right currency now—changing currency or type later
-                  can be restricted once transactions exist.
+                  Changing currency or account type can be restricted once
+                  transactions or subscriptions are linked.
                 </span>
               </div>
             </div>
 
             <div className="fr-subtag mb-2">Quick Currency</div>
+
             <div className="d-flex flex-wrap gap-1">
               {CURRENCIES.map((cur) => (
                 <button
@@ -321,52 +422,64 @@ const AddAccount = () => {
           </div>
         </div>
 
-        {/* Right Column: Add Account Form */}
+        {/* RIGHT COLUMN: ACCOUNT FORM */}
         <div className="col-12 col-lg-7">
           <div className="fr-box-acc fr-box-budget p-4 p-md-4">
             <div className="fr-top-glow fr-glow-budget" />
 
             <div className="mb-4">
-              <span className="gold-badge">New Financial Account</span>
+              <span className="gold-badge">
+                {isEditMode ? `Edit Account #${id}` : "New Financial Account"}
+              </span>
             </div>
 
             {(validationError || error) && (
-              <div className="bb-pf-feedback bb-pf-feedback-error mb-4" role="alert">
+              <div
+                className="bb-pf-feedback bb-pf-feedback-error mb-4"
+                role="alert"
+              >
                 {validationError || error}
               </div>
             )}
 
             <form onSubmit={handleSubmit} noValidate>
-              {/* Account Name */}
+
+              {/* ACCOUNT NAME */}
               <div className="mb-3">
-                <label htmlFor="accname" className="form-label fr-label mb-2">
-                  Account Name
+                <label htmlFor="accname" className="bb-add-label">
+                  <span>Account Name</span>
+                  <span className="bb-label-required">REQUIRED</span>
                 </label>
+
                 <input
                   id="accname"
                   name="accname"
                   type="text"
-                  className="form-control bg-dark text-light border-secondary"
+                  className="form-control bb-input bb-add-field"
                   placeholder="e.g., KBZ Pay, Main Wallet, SCB Savings"
                   value={formData.accname}
                   onChange={handleChange}
                   required
                 />
+
+                <div className="fr-subtag mt-2">
+                  Account Name is a name you use on this website, write something
+                  that's easy to remember.
+                </div>
               </div>
 
-              {/* Account Type & Currency */}
+              {/* ACCOUNT TYPE & CURRENCY */}
               <div className="row g-3 mb-3">
                 <div className="col-12 col-sm-6">
-                  <label
-                    htmlFor="account_type"
-                    className="form-label fr-label mb-2"
-                  >
-                    Account Type
+                  <label htmlFor="account_type" className="bb-add-label">
+                    <span>Account Type</span>
+                    <span className="bb-label-required">REQUIRED</span>
                   </label>
+
                   <select
                     id="account_type"
                     name="account_type"
-                    className="form-select bg-dark text-light border-secondary"
+                    className="form-select bb-select bb-add-field"
                     value={formData.account_type}
                     onChange={handleChange}
                   >
@@ -379,24 +492,24 @@ const AddAccount = () => {
                 </div>
 
                 <div className="col-12 col-sm-6">
-                  <label
-                    htmlFor="currency"
-                    className="form-label fr-label mb-2"
-                  >
-                    Currency
+                  <label htmlFor="currency" className="bb-add-label">
+                    <span>Currency</span>
+                    <span className="bb-label-required">REQUIRED</span>
                   </label>
+
                   <input
                     id="currency"
                     name="currency"
                     list="currency-options"
                     type="text"
-                    className="form-control bg-dark text-light border-secondary text-uppercase"
+                    className="form-control bb-input bb-add-field text-uppercase"
                     placeholder="MMK / USD"
                     maxLength={6}
                     value={formData.currency}
                     onChange={handleChange}
                     required
                   />
+
                   <datalist id="currency-options">
                     {CURRENCIES.map((cur) => (
                       <option key={cur} value={cur} />
@@ -405,28 +518,34 @@ const AddAccount = () => {
                 </div>
               </div>
 
-              {/* Initial Balance */}
+              {/* BALANCE */}
               <div className="mb-4">
-                <label htmlFor="balance" className="form-label fr-label mb-2">
-                  Opening Balance
+                <label htmlFor="balance" className="bb-add-label">
+                  <span>{isEditMode ? "Balance" : "Opening Balance"}</span>
+                  <span className="bb-label-required">REQUIRED</span>
                 </label>
+
                 <input
                   id="balance"
                   name="balance"
                   type="number"
+                  min="0"
                   step="0.01"
-                  className="form-control bg-dark text-light border-secondary"
+                  className="form-control bb-input bb-add-field"
                   placeholder="0.00"
                   value={formData.balance}
                   onChange={handleChange}
                   required
                 />
-                <div className="fr-subtag">
-                  Enter the starting balance for this account.
+
+                <div className="fr-subtag mt-2">
+                  {isEditMode
+                    ? "Update the balance for this account."
+                    : "Enter the starting balance for this account."}
                 </div>
               </div>
 
-              {/* Actions */}
+              {/* ACTIONS */}
               <div className="d-flex flex-wrap align-items-center justify-content-end gap-2 pt-2">
                 <button
                   type="button"
@@ -436,10 +555,22 @@ const AddAccount = () => {
                 >
                   Cancel
                 </button>
-                <button type="submit" className="btn-gold" disabled={isBusy}>
-                  {isBusy ? "Saving..." : "Save Account"}
+
+                <button
+                  type="submit"
+                  className="btn-gold"
+                  disabled={isBusy}
+                >
+                  {isBusy
+                    ? isEditMode
+                      ? "Updating..."
+                      : "Saving..."
+                    : isEditMode
+                      ? "Save Changes"
+                      : "Save Account"}
                 </button>
               </div>
+
             </form>
           </div>
         </div>

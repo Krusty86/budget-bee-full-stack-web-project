@@ -522,15 +522,13 @@ export default function SideBar({
       location.pathname.startsWith(`${item.href}/`),
   );
 
-  const currentActive =
-    matchedItem?.id ||
-    (location.pathname.startsWith("/add-account")
-      ? "accounts"
-      : activeSection || "home") ||
-    (location.pathname.startsWith("/add-subscription")
+ const currentActive =
+  matchedItem?.id ||
+  (location.pathname.startsWith("/add-account")
+    ? "accounts"
+    : location.pathname.startsWith("/add-subscription")
       ? "subscriptions"
       : activeSection || "home");
-
   const handleNavClick = (e, item) => {
     if (onSelectSection) {
       e.preventDefault();

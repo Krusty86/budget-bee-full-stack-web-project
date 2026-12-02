@@ -31,7 +31,6 @@ public class PaymentReminder {
 	private User user;
 	
 	@OneToOne
-	@JsonIgnore
 	private Subscription subscription;
 	
 	private Boolean status;

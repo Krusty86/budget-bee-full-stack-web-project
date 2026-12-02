@@ -1,0 +1,395 @@
+
+/* =========================================
+   LEDGER PANEL
+========================================= */
+
+.ledger-panel {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+
+  padding: 1.2rem;
+
+  color: var(--bb-text, #f4f1e8);
+  background: var(--bb-card, #171b25);
+
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 15px;
+
+  overflow: hidden;
+}
+
+/* =========================================
+   HEADER
+========================================= */
+
+.ledger-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+
+  margin-bottom: 1.2rem;
+  min-width: 0;
+}
+
+.ledger-heading-copy {
+  min-width: 0;
+}
+
+.ledger-heading-copy h3 {
+  margin: 0;
+  color: var(--bb-gold, #e7b84b);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ledger-heading-copy p {
+  margin: 0.35rem 0 0;
+  color: var(--bb-muted, #a9a49a);
+  font-size: 0.78rem;
+}
+
+.ledger-export-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+.ledger-table-scroll {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color: #b68b3c transparent;
+}
+
+.ledger-table {
+  width: 100%;
+  min-width: 950px;
+  max-width: none;
+
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
+
+  white-space: nowrap;
+  color: var(--bb-text, #eee);
+  background: transparent;
+  font-size: 0.8rem;
+}
+/* =========================================
+   TABLE HORIZONTAL SCROLL
+========================================= */
+
+
+
+.ledger-table-scroll::-webkit-scrollbar {
+  height: 7px;
+}
+
+.ledger-table-scroll::-webkit-scrollbar-track {
+  background: #202638;
+  border-radius: 10px;
+}
+
+.ledger-table-scroll::-webkit-scrollbar-thumb {
+  background: #b68b3c;
+  border-radius: 10px;
+}
+
+.ledger-table-scroll::-webkit-scrollbar-thumb:hover {
+  background: #d4af37;
+}
+
+/* =========================================
+   TABLE
+========================================= */
+
+
+
+
+/* Header cells */
+.ledger-table thead th {
+  padding: 14px 16px;
+
+  color: var(--bb-muted, #aaa);
+  background: rgba(255, 255, 255, 0.035);
+
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  white-space: nowrap;
+  text-align: left;
+  vertical-align: middle;
+
+  border: none;
+  border-bottom: 1px solid rgba(226, 183, 83, 0.2);
+}
+
+/* Body cells */
+.ledger-table tbody td {
+  padding: 13px 16px;
+
+  color: var(--bb-text, #e8e8e8);
+  vertical-align: middle;
+
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.ledger-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.ledger-table tbody tr:hover {
+  background: rgba(226, 183, 83, 0.045);
+}
+
+.ledger-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+
+/* =========================================
+   DATE AND TRANSACTION DETAILS
+========================================= */
+
+.ledger-date,
+.ledger-transaction {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ledger-date strong,
+.ledger-transaction strong {
+  color: var(--bb-text, #f4f1e8);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.ledger-date span,
+.ledger-transaction small {
+  color: var(--bb-muted, #999);
+  font-size: 0.68rem;
+}
+
+/* =========================================
+   TRANSACTION TYPE
+========================================= */
+
+.ledger-type {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ledger-type-income {
+  color: #58d5a0;
+  background: rgba(60, 190, 135, 0.12);
+}
+
+.ledger-type-expense,
+.ledger-type-subscription {
+  color: #f18b8b;
+  background: rgba(230, 90, 90, 0.12);
+}
+
+.ledger-type-transfer {
+  color: #e7bf68;
+  background: rgba(220, 170, 70, 0.12);
+}
+
+/* =========================================
+   AMOUNTS
+========================================= */
+
+.ledger-text-right {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger-positive {
+  color: #52c995 !important;
+  font-weight: 600;
+}
+
+.ledger-negative {
+  color: #f07878 !important;
+  font-weight: 600;
+}
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+.ledger-empty {
+  min-height: 180px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  padding: 2rem 1rem;
+
+  color: var(--bb-muted, #aaa);
+  text-align: center;
+  white-space: normal;
+}
+
+.ledger-empty strong {
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.ledger-empty-icon {
+  display: grid;
+  place-items: center;
+
+  width: 42px;
+  height: 42px;
+
+  border-radius: 12px;
+  background: rgba(226, 183, 83, 0.09);
+
+  color: var(--bb-gold, #e7b84b);
+  font-size: 1.5rem;
+}
+
+/* =========================================
+   FOOTER AND PAGINATION
+========================================= */
+
+.ledger-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+
+  margin-top: 1rem;
+  padding-top: 1rem;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ledger-total {
+  color: var(--bb-muted, #aaa);
+  font-size: 0.75rem;
+}
+
+.ledger-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+}
+
+.ledger-page-number {
+  color: var(--bb-text, #eee);
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.ledger-page-button {
+  padding: 7px 13px;
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--bb-text, #eee);
+
+  font-size: 0.74rem;
+  transition: all 0.2s ease;
+}
+
+.ledger-page-button:hover:not(:disabled) {
+  border-color: rgba(212, 175, 55, 0.45);
+  background: rgba(212, 175, 55, 0.1);
+  color: #d4af37;
+}
+
+.ledger-page-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 767px) {
+  .ledger-panel {
+    padding: 1rem;
+  }
+
+  .ledger-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ledger-export-actions {
+    width: 100%;
+  }
+
+  .ledger-export-actions button {
+    flex: 1;
+  }
+
+
+
+  .ledger-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ledger-pagination {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 480px) {
+  .ledger-panel {
+    padding: 0.85rem;
+    border-radius: 12px;
+  }
+
+  .ledger-heading-copy h3 {
+    font-size: 0.95rem;
+  }
+
+  .ledger-heading-copy p {
+    font-size: 0.72rem;
+  }
+
+ 
+
+  .ledger-table thead th,
+  .ledger-table tbody td {
+    padding: 12px;
+  }
+}

@@ -28,7 +28,6 @@ public class Task extends BaseEntity{
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 	@ManyToOne
-	@JsonIgnore
 	private TaskList tasklist;
 	private String name;
 	private Boolean status;

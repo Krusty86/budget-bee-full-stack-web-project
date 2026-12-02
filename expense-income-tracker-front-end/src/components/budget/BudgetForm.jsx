@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { addBudget, editBudget } from "../../reducers/budgetSlice";
+import { addBudget, editBudget } from "../../reducers/BudgetSlice";
 import {
   selectBudgetLoading,
   selectBudgetError,
@@ -427,7 +427,7 @@ const BudgetForm = ({ initialBudget = null, onClose, onSaved }) => {
 
       {/* Left: Live Budget Card Preview */}
       <div className="col-12 col-lg-5">
-        <div className="fr-box-acc fr-box-budget p-4">
+        <div className="fr-box-acc fr-box-budget p-4 bb-preview-card ">
           <div className="fr-top-glow fr-glow-budget" />
 
           <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
