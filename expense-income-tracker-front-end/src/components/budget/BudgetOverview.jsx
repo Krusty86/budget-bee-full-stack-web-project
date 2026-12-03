@@ -266,7 +266,7 @@ const BudgetOverview = () => {
 
         {/* Empty State */}
         {!loading && filteredBudgets.length === 0 && (
-          <div className="fr-box fr-box-budget text-center py-5 px-4">
+          <div className="fr-box-budget text-center py-5 px-4">
             <div className="fr-top-glow fr-glow-budget" />
             <span className="gold-badge mb-3">No Budgets Found</span>
             <h5 className="fw-bold mb-2">
