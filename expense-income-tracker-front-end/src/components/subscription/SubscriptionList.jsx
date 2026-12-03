@@ -63,7 +63,14 @@ const SubscriptionList = () => {
       dispatch(cancelSubscription(id));
     }
   };
-
+  // navigate to transaction
+  const handleRecordPayment = (subscription) => {
+  navigate("/transactions", {
+    state: {
+      subscriptionId: subscription.id,
+    },
+  });
+};
   return (
     <>
       <div className="container-fluid px-0">
@@ -192,9 +199,19 @@ const SubscriptionList = () => {
               return (
                 <div key={sub.id} className="col-12 col-md-6 col-xl-4">
                   <div
-                    className={`fr-box bb-acc-card d-flex flex-column justify-content-between ${
+                    className={`fr-box bb-acc-card bb-subscription-clickable d-flex flex-column justify-content-between ${
                       isPrimary ? "fr-box-budget" : ""
                     }`}
+                    role="button"
+                    tabIndex={0}
+                    title={`Record payment for ${sub.name}`}
+                    onClick={() => handleRecordPayment(sub)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        handleRecordPayment(sub);
+                      }
+                    }}
                   >
                     <div
                       className={`fr-top-glow ${
@@ -272,7 +289,10 @@ const SubscriptionList = () => {
                         <button
                           type="button"
                           className="btn-ghost py-1 px-3 small"
-                          onClick={() => handlePause(sub.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handlePause(sub.id);
+                          }}
                           disabled={loading}
                         >
                           <i className="fa-solid fa-pause" aria-hidden="true" />
@@ -285,7 +305,10 @@ const SubscriptionList = () => {
                         <button
                           type="button"
                           className="btn-ghost py-1 px-3 small"
-                          onClick={() => handleResume(sub.id)}
+                          onClick={(e) => {
+                            e.stopPropagation;
+                            handleResume(sub.id);
+                          }}
                           disabled={loading}
                         >
                           <i className="fa-solid fa-play" aria-hidden="true" />
@@ -297,7 +320,10 @@ const SubscriptionList = () => {
                         <button
                           type="button"
                           className="btn-ghost bb-delete-btn py-1 px-3 small"
-                          onClick={() => handleCancel(sub.id, sub.name)}
+                          onClick={(e) => {
+                            e.stopPropagation;
+                            handleCancel(sub.id, sub.name);
+                          }}
                           disabled={loading}
                         >
                           <i className="fa-solid fa-ban" aria-hidden="true" />

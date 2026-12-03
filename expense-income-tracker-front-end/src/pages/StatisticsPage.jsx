@@ -16,7 +16,6 @@ import {
 } from "../selectors/statisticsSelector";
 import MetricCard from "../components/statistics/MetricCard";
 import TrendChart from "../components/statistics/TrendChart";
-import CategoryBreakdown from "../components/statistics/CategoryBreakdown";
 import StatisticsFilters from "../components/statistics/StatisticsFilters";
 import StatisticsTabs from "../components/statistics/StatisticsTabs";
 import LedgerTable from "../components/statistics/LedgerTable";
@@ -31,6 +30,8 @@ import {
   ArrowDownRight,
   Minus,
 } from "lucide-react";
+import CurrencyBalanceChart from "../components/statistics/CurrencyBalanceChart";
+import { useLocation } from "react-router-dom";
 
 const today = new Date();
 const dateString = (d) =>
@@ -42,6 +43,7 @@ const arr = (v) =>
   Array.isArray(v) ? v : v?.content || v?.items || v?.records || [];
 
 const StatisticsPage = () => {
+  const location = useLocation();
   const dispatch = useDispatch(),
     accounts = useSelector(selectAccounts) || [];
   const data = useSelector(selectStatistics),
@@ -50,8 +52,10 @@ const StatisticsPage = () => {
   const ledger = useSelector(selectStatisticsLedger),
     ledgerLoading = useSelector(selectStatisticsLedgerLoading);
   const ledgerMeta = useSelector((s) => s.statistics || {});
-  const [activeTab, setActiveTab] = useState("Overview"),
-    [period, setPeriod] = useState("MONTHLY");
+  const [activeTab, setActiveTab] = useState(
+    () => location.state?.activeTab || "Overview",
+  );
+  const [period, setPeriod] = useState("MONTHLY");
   const [filters, setFilters] = useState({
     startDate: dateString(monthStart),
     endDate: dateString(today),
@@ -166,7 +170,23 @@ const StatisticsPage = () => {
   const showBalance = activeTab === "Overview" || activeTab === "Balance";
   const showCash = activeTab === "Overview" || activeTab === "Cash Flow";
   const showSpending = activeTab === "Overview" || activeTab === "Spending";
+  useEffect(() => {
+    const targetTab = location.state?.activeTab;
 
+    if (
+      targetTab &&
+      [
+        "Overview",
+        "Cash Flow",
+        "Reports",
+        "Balance",
+        "Spending",
+        "Assets",
+      ].includes(targetTab)
+    ) {
+      setActiveTab(targetTab);
+    }
+  }, [location.key, location.state]);
   const [comparisonPage, setComparisonPage] = useState(1);
   const [comparisonPageSize, setComparisonPageSize] = useState(5);
 
@@ -298,13 +318,7 @@ const StatisticsPage = () => {
               />
             </div>
             <div className="st-two-columns">
-              <TrendChart
-                title="Balance over time"
-                rows={balanceTrend}
-                valueKey="balance"
-                labelKey="label"
-                currency={currency}
-              />
+              <CurrencyBalanceChart accounts={accounts} loading={loading} />
               {/* ACCOUNT BALANCES CARD */}
               {(() => {
                 const accountList = arr(
@@ -428,7 +442,7 @@ const StatisticsPage = () => {
 
             <div className="col-12 col-lg-6">
               {/* INCOME VS EXPENSES */}
-              <section className="bb-panel bb-ledger-panel h-100">
+              <section className="bb-panel  bb-ledger-panel h-100">
                 {/* HEADER */}
                 <div className="bb-panel-heading">
                   <div>
@@ -451,7 +465,7 @@ const StatisticsPage = () => {
                 {activeComparisons.length > 0 ? (
                   <>
                     {/* DESKTOP / TABLET TABLE */}
-                    <div className="bb-table-scroll d-none d-md-block">
+                    <div className="bb-table-scroll bb-comparison-table-scroll d-none d-md-block">
                       <table className="bb-ledger-table">
                         <thead>
                           <tr>
@@ -879,133 +893,140 @@ const StatisticsPage = () => {
               </div>
             </div>
 
-           
-<section className="st-panel fr-box-acc st-period-comparison mb-3">
-  <div className="st-panel-heading st-period-comparison-heading">
-    <div>
-      <h3>Period Comparison</h3>
-      <p className="st-comparison-subtitle mb-0">
-        Financial performance across selected periods
-      </p>
-    </div>
-
-    <span className="fr-pill-tag fr-tag-budget">
-      {comparisons.length} PERIODS
-    </span>
-  </div>
-
-  <div className="st-period-comparison-scroll">
-    <table className="table st-ledger-table st-period-table mb-0">
-      <thead>
-        <tr>
-          <th>PERIOD</th>
-          <th className="text-end">INCOME</th>
-          <th className="text-end">EXPENSES</th>
-          <th className="text-end">NET CASH FLOW</th>
-          <th className="text-center">STATUS</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        {comparisons.map((r, i) => {
-          const income = Number(r.income || 0);
-          const expense = Number(r.expense || 0);
-          const net = Number(
-            r.netCashFlow ?? income - expense
-          );
-
-          return (
-            <tr key={r.period || i}>
-              <td>
-                <div className="st-period-name">
-                  <span className="st-period-icon">
-                    <CalendarDays size={16} />
-                  </span>
-
-                  <div>
-                    <strong>
-                      {r.periodLabel || r.period}
-                    </strong>
-                    <small>Financial period</small>
-                  </div>
+            <section className="st-panel fr-box-acc st-period-comparison mb-3">
+              <div className="st-panel-heading st-period-comparison-heading">
+                <div>
+                  <h3>Period Comparison</h3>
+                  <p className="st-comparison-subtitle mb-0">
+                    Financial performance across selected periods
+                  </p>
                 </div>
-              </td>
 
-              <td className="text-end">
-                <strong className="st-period-income">
-                  {fmt(income)}
-                </strong>
-              </td>
-
-              <td className="text-end">
-                <strong className="st-period-expense">
-                  {fmt(expense)}
-                </strong>
-              </td>
-
-              <td className="text-end">
-                <strong
-                  className={
-                    net > 0
-                      ? "st-period-income"
-                      : net < 0
-                        ? "st-period-expense"
-                        : "st-period-neutral"
-                  }
-                >
-                  {net > 0 ? "+" : ""}
-                  {fmt(net)}
-                </strong>
-              </td>
-
-              <td className="text-center">
-                <span
-                  className={`st-period-status ${
-                    net > 0
-                      ? "surplus"
-                      : net < 0
-                        ? "deficit"
-                        : "balanced"
-                  }`}
-                >
-                  {net > 0
-                    ? "SURPLUS"
-                    : net < 0
-                      ? "DEFICIT"
-                      : "BALANCED"}
+                <span className="fr-pill-tag fr-tag-budget">
+                  {comparisons.length} PERIODS
                 </span>
-              </td>
-            </tr>
-          );
-        })}
+              </div>
 
-        {!comparisons.length && (
-          <tr>
-            <td colSpan="5" className="text-center py-5">
-              No comparison data available.
-            </td>
-          </tr>
-        )}
-      </tbody>
-    </table>
-  </div>
+              <div className="st-period-comparison-scroll">
+                <table className="table st-ledger-table st-period-table mb-0">
+                  <thead>
+                    <tr>
+                      <th>PERIOD</th>
+                      <th className="text-end">INCOME</th>
+                      <th className="text-end">EXPENSES</th>
+                      <th className="text-end">NET CASH FLOW</th>
+                      <th className="text-center">STATUS</th>
+                    </tr>
+                  </thead>
 
-  <div className="st-period-comparison-footer">
-    <span>
-      Showing <strong>{comparisons.length}</strong> financial periods
-    </span>
+                  <tbody>
+                    {comparisons
+                      .filter((r) => {
+                        const income = Number(r.income || 0);
+                        const expense = Number(r.expense || 0);
 
-    <div className="st-period-legend">
-      <span>
-        <i className="income-dot" /> Income
-      </span>
-      <span>
-        <i className="expense-dot" /> Expenses
-      </span>
-    </div>
-  </div>
-</section>
+                        // Hide periods with no financial activity
+                        return income !== 0 || expense !== 0;
+                      })
+                      .map((r, i) => {
+                        const income = Number(r.income || 0);
+                        const expense = Number(r.expense || 0);
+                        const net = Number(r.netCashFlow ?? income - expense);
 
+                        return (
+                          <tr key={r.period || i}>
+                            <td>
+                              <div className="st-period-name">
+                                <span className="st-period-icon">
+                                  <CalendarDays size={16} />
+                                </span>
+
+                                <div>
+                                  <strong>{r.periodLabel || r.period}</strong>
+                                  <small>Financial period</small>
+                                </div>
+                              </div>
+                            </td>
+
+                            <td className="text-end">
+                              <strong className="st-period-income">
+                                {fmt(income)}
+                              </strong>
+                            </td>
+
+                            <td className="text-end">
+                              <strong className="st-period-expense">
+                                {fmt(expense)}
+                              </strong>
+                            </td>
+
+                            <td className="text-end">
+                              <strong
+                                className={
+                                  net > 0
+                                    ? "st-period-income"
+                                    : net < 0
+                                      ? "st-period-expense"
+                                      : "st-period-neutral"
+                                }
+                              >
+                                {net > 0 ? "+" : ""}
+                                {fmt(net)}
+                              </strong>
+                            </td>
+
+                            <td className="text-center">
+                              <span
+                                className={`st-period-status ${
+                                  net > 0
+                                    ? "surplus"
+                                    : net < 0
+                                      ? "deficit"
+                                      : "balanced"
+                                }`}
+                              >
+                                {net > 0
+                                  ? "SURPLUS"
+                                  : net < 0
+                                    ? "DEFICIT"
+                                    : "BALANCED"}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+
+                    {!comparisons.some(
+                      (r) =>
+                        Number(r.income || 0) !== 0 ||
+                        Number(r.expense || 0) !== 0,
+                    ) && (
+                      <tr>
+                        <td colSpan="5" className="text-center py-5">
+                          No comparison data available.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="st-period-comparison-footer">
+                <span>
+                  Showing <strong>{comparisons.length}</strong> financial
+                  periods
+                </span>
+
+                <div className="st-period-legend">
+                  <span>
+                    <i className="income-dot" /> Income
+                  </span>
+                  <span>
+                    <i className="expense-dot" /> Expenses
+                  </span>
+                </div>
+              </div>
+            </section>
           </>
         )}
 

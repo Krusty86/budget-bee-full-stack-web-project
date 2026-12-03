@@ -367,6 +367,7 @@
   max-width: 180px;
 }
 @media (max-width: 1100px) {
+
   .st-metric-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1578,9 +1579,208 @@
   background: #46516a;
   border-radius: 10px;
 }
+/* ==========================================
+   RESPONSIVE LEDGER TABLE
+========================================== */
 
+.bb-ledger-panel-st,
+.bb-ledger-panel-st .bb-table-scroll {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.bb-ledger-panel-st .bb-table-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.bb-ledger-table-st {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* Column proportions */
+.bb-ledger-table-st th:nth-child(1),
+.bb-ledger-table-st td:nth-child(1) {
+  width: 30%;
+}
+
+.bb-ledger-table-st th:nth-child(2),
+.bb-ledger-table-st td:nth-child(2) {
+  width: 13%;
+}
+
+.bb-ledger-table-st th:nth-child(3),
+.bb-ledger-table-st td:nth-child(3) {
+  width: 15%;
+}
+
+.bb-ledger-table-st th:nth-child(4),
+.bb-ledger-table-st td:nth-child(4) {
+  width: 14%;
+}
+
+.bb-ledger-table-st th:nth-child(5),
+.bb-ledger-table-st td:nth-child(5) {
+  width: 13%;
+}
+
+.bb-ledger-table-st th:nth-child(6),
+.bb-ledger-table-st td:nth-child(6) {
+  width: 15%;
+}
+
+/* Prevent long text from expanding the table */
+.bb-ledger-table-st th,
+.bb-ledger-table-st td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bb-ledger-table-st tbody td {
+  white-space: nowrap;
+}
+
+.bb-transaction-copy {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bb-transaction-copy strong,
+.bb-transaction-copy > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* ==========================================
+   RESPONSIVE METADATA
+========================================== */
+
+.bb-tx-responsive-meta,
+.bb-date-responsive-account {
+  display: none;
+}
+
+/* ==========================================
+   TABLET: 1100px and below
+   Hide Category and Account columns
+========================================== */
+
+@media (max-width: 1100px) {
+  /* Hide Category column */
+  .bb-ledger-table-st th:nth-child(4),
+  .bb-ledger-table-st td:nth-child(4),
+
+  /* Hide Account column */
+  .bb-ledger-table-st th:nth-child(5),
+  .bb-ledger-table-st td:nth-child(5) {
+    display: none;
+  }
+
+  .bb-ledger-table-st th:nth-child(1),
+  .bb-ledger-table-st td:nth-child(1) {
+    width: 40%;
+  }
+
+  .bb-ledger-table-st th:nth-child(2),
+  .bb-ledger-table-st td:nth-child(2) {
+    width: 17%;
+  }
+
+  .bb-ledger-table-st th:nth-child(3),
+  .bb-ledger-table-st td:nth-child(3) {
+    width: 20%;
+  }
+
+  .bb-ledger-table-st th:nth-child(6),
+  .bb-ledger-table-st td:nth-child(6) {
+    width: 23%;
+  }
+
+  /* Show category below transaction */
+  .bb-tx-responsive-meta {
+    display: block !important;
+    color: #929caf !important;
+    font-size: 0.65rem !important;
+    margin-top: 3px;
+  }
+
+  /* Show account below date */
+  .bb-date-responsive-account {
+    display: block !important;
+    color: #929caf;
+    font-size: 0.65rem;
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+}
+
+/* ==========================================
+   SMALL TABLET: 900px and below
+========================================== */
+
+@media (max-width: 900px) {
+  .bb-ledger-table-st th:nth-child(1),
+  .bb-ledger-table-st td:nth-child(1) {
+    width: 43%;
+  }
+
+  .bb-ledger-table-st th:nth-child(2),
+  .bb-ledger-table-st td:nth-child(2) {
+    width: 20%;
+  }
+
+  .bb-ledger-table-st th:nth-child(3),
+  .bb-ledger-table-st td:nth-child(3) {
+    width: 17%;
+  }
+
+  .bb-ledger-table-st th:nth-child(6),
+  .bb-ledger-table-st td:nth-child(6) {
+    width: 20%;
+  }
+}
+.bb-ledger-table-st thead th {
+  padding: 11px 12px;
+  color: #8f9bb0;
+  background: rgba(255, 255, 255, 0.025);
+  font-size: 0.59rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.bb-ledger-table-st tbody tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: var(--transition);
+}
+
+.bb-ledger-table-st tbody tr:hover {
+  background: rgba(251, 191, 36, 0.045);
+}
+
+.bb-ledger-table-st tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.bb-ledger-table-st tbody td {
+  padding: 13px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  color: var(--text-main);
+  font-size: 0.75rem;
+  vertical-align: middle;
+  white-space: nowrap;
+}
 /* Sticky table header */
-.bb-ledger-panel-st .bb-ledger-table thead {
+.bb-ledger-panel-st .bb-ledger-table-st thead {
   position: sticky;
   top: 0;
   z-index: 5;
@@ -1881,5 +2081,211 @@
   .st-period-comparison-footer {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+
+
+/* ==========================================
+   MULTI-CURRENCY BALANCE CHART
+========================================== */
+
+.bb-currency-chart {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  padding: 22px;
+  overflow: hidden;
+}
+
+.bb-currency-chart-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding-top: 20px;
+}
+
+.bb-currency-chart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.bb-currency-chart-item {
+  min-width: 0;
+}
+
+.bb-currency-chart-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.bb-currency-chart-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.bb-currency-chart-index {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(251, 191, 36, 0.1);
+  color: #fbbf24;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.bb-currency-chart-label > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bb-currency-chart-label strong {
+  color: #f8fafc;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.bb-currency-chart-label span {
+  color: #929caf;
+  font-size: 0.7rem;
+}
+
+.bb-currency-chart-amount {
+  color: #fbbf24;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.bb-currency-chart-track {
+  width: 100%;
+  height: 11px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgba(148, 163, 184, 0.13);
+}
+
+.bb-currency-chart-fill {
+  height: 100%;
+  min-width: 3px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #b7791f, #fbbf24);
+  transition: width 0.5s ease;
+}
+
+.bb-currency-chart-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 26px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(148, 163, 184, 0.15);
+  color: #929caf;
+  font-size: 0.7rem;
+}
+
+.bb-currency-chart-footer > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.bb-currency-chart-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fbbf24;
+}
+
+@media (max-width: 575px) {
+  .bb-currency-chart {
+    padding: 16px;
+  }
+
+  .bb-currency-chart-info {
+    align-items: flex-start;
+  }
+
+  .bb-currency-chart-amount {
+    font-size: 0.78rem;
+  }
+
+  .bb-currency-chart-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+/* Fixed-height, scrollable comparison table */
+.bb-comparison-table-scroll {
+  height: 380px;
+  max-height: 380px;
+  overflow-y: auto;
+  overflow-x: auto;
+  position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(251, 191, 36, 0.4) rgba(148, 163, 184, 0.08);
+}
+
+/* Keep table headers visible while scrolling */
+.bb-comparison-table-scroll .bb-ledger-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.bb-comparison-table-scroll .bb-ledger-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.bb-comparison-table-scroll .bb-ledger-table thead th {
+  background: #151e2e;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+/* Scrollbar styling */
+.bb-comparison-table-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.bb-comparison-table-scroll::-webkit-scrollbar-track {
+  background: rgba(148, 163, 184, 0.08);
+  border-radius: 10px;
+}
+
+.bb-comparison-table-scroll::-webkit-scrollbar-thumb {
+  background: rgba(251, 191, 36, 0.4);
+  border-radius: 10px;
+}
+
+.bb-comparison-table-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(251, 191, 36, 0.7);
+}
+
+@media (max-width: 767px) {
+  .bb-comparison-table-scroll {
+    height: 320px;
+    max-height: 320px;
   }
 }

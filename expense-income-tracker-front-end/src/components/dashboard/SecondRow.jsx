@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import "../../assets/css/chart.css";
 import { fetchAccounts } from "../../reducers/AccountSlice";
 import { fetchTransactions } from "../../reducers/TransactionSlice";
+import { Link } from "react-router-dom";
 
 const CATEGORY_STYLES = {
   FOOD: { label: "Food", color: "#34d399" },
@@ -326,148 +327,162 @@ const SecondRow = () => {
           <div className="col-lg-4">
             <div className="d-flex flex-column gap-3 h-100">
               {/* SPENDING CARD */}
-              <div className="fr-box">
-                <span className="fr-top-glow fr-glow-budget" />
-                <div className="d-flex align-items-start justify-content-between gap-2 mb-3">
-                  <div>
-                    <div className="fr-label">Spending</div>
-                    <div className="fr-subtag">
-                      Expense categories · {dashboardData.currentMonthLabel}
+              <Link
+                to="/statistics"
+                state={{ activeTab: "Spending" }}
+                className="text-decoration-none"
+              >
+                <div className="fr-box">
+                  <span className="fr-top-glow fr-glow-budget" />
+                  <div className="d-flex align-items-start justify-content-between gap-2 mb-3">
+                    <div>
+                      <div className="fr-label">Spending</div>
+                      <div className="fr-subtag">
+                        Expense categories · {dashboardData.currentMonthLabel}
+                      </div>
                     </div>
+                    <span className="fr-pill-tag fr-tag-budget">CATEGORY</span>
                   </div>
-                  <span className="fr-pill-tag fr-tag-budget">CATEGORY</span>
-                </div>
 
-                <div className="sr-donut-box mb-3">
-                  <svg viewBox="0 0 150 150" className="sr-donut-svg">
-                    <circle
-                      cx="75"
-                      cy="75"
-                      r={donutRadius}
-                      fill="none"
-                      stroke="rgba(255, 255, 255, 0.08)"
-                      strokeWidth="14"
-                    />
-                    {spendingSegments.map((segment) => (
+                  <div className="sr-donut-box mb-3">
+                    <svg viewBox="0 0 150 150" className="sr-donut-svg">
                       <circle
-                        key={segment.label}
                         cx="75"
                         cy="75"
                         r={donutRadius}
                         fill="none"
-                        stroke={segment.color}
+                        stroke="rgba(255, 255, 255, 0.08)"
                         strokeWidth="14"
-                        strokeDasharray={segment.dashArray}
-                        strokeDashoffset={segment.dashOffset}
-                        transform="rotate(-90 75 75)"
                       />
-                    ))}
-                  </svg>
-                  <div className="sr-donut-center">
-                    <div className="fr-subtag mt-0">Total Spent</div>
-                    <div className="sr-donut-total">
-                      {formatAmount(totalSpending)}
-                    </div>
-                    {currencyLabel && (
-                      <div className="fr-subtag mt-0">{currencyLabel}</div>
-                    )}
-                  </div>
-                </div>
-
-                {spendingSegments.length > 0 ? (
-                  <div className="d-flex flex-column gap-2">
-                    {spendingSegments.map((segment) => (
-                      <div
-                        key={segment.label}
-                        className="d-flex align-items-center justify-content-between gap-2"
-                      >
-                        <div className="d-flex align-items-center gap-2 text-truncate">
-                          <span
-                            className="sr-dot"
-                            style={{ backgroundColor: segment.color }}
-                          />
-                          <span className="fr-caption text-truncate">
-                            {segment.label}
-                          </span>
-                        </div>
-                        <div className="d-flex align-items-center gap-2 flex-shrink-0">
-                          <span className="fr-subtag mt-0">
-                            {segment.percent}%
-                          </span>
-                          <span className="fr-caption fw-semibold text-light">
-                            {formatAmount(segment.value)}
-                          </span>
-                        </div>
+                      {spendingSegments.map((segment) => (
+                        <circle
+                          key={segment.label}
+                          cx="75"
+                          cy="75"
+                          r={donutRadius}
+                          fill="none"
+                          stroke={segment.color}
+                          strokeWidth="14"
+                          strokeDasharray={segment.dashArray}
+                          strokeDashoffset={segment.dashOffset}
+                          transform="rotate(-90 75 75)"
+                        />
+                      ))}
+                    </svg>
+                    <div className="sr-donut-center">
+                      <div className="fr-subtag mt-0">Total Spent</div>
+                      <div className="sr-donut-total">
+                        {formatAmount(totalSpending)}
                       </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="fr-subtag text-center py-2">
-                    {dataLoading
-                      ? "Loading spending data..."
-                      : "No expenses recorded this month."}
-                  </div>
-                )}
-              </div>
-
-              {/* ACCOUNT BALANCES CARD */}
-              <div className="fr-box flex-grow-1">
-                <span className="fr-top-glow fr-glow-income" />
-                <div className="d-flex align-items-start justify-content-between gap-2 mb-2">
-                  <div>
-                    <div className="fr-label">Assets</div>
-                    <div className="fr-subtag">
-                      Current balances from your accounts
+                      {currencyLabel && (
+                        <div className="fr-subtag mt-0">{currencyLabel}</div>
+                      )}
                     </div>
                   </div>
-                  <span className="fr-pill-tag fr-tag-income">ACCOUNTS</span>
-                </div>
 
-                <div className="mb-3">
-                  {Object.entries(dashboardData.balancesByCurrency).length >
-                  0 ? (
-                    Object.entries(dashboardData.balancesByCurrency).map(
-                      ([currency, amount]) => (
-                        <div key={currency} className="fr-value fr-value-gold">
-                          {formatAmount(amount)}{" "}
-                          <span className="fs-6 fw-semibold">{currency}</span>
-                        </div>
-                      ),
-                    )
-                  ) : (
-                    <div className="fr-value fr-value-gold">
-                      {dataLoading ? "Loading..." : "0"}
-                    </div>
-                  )}
-                </div>
-
-                <div className="d-flex flex-column gap-2">
-                  {dashboardData.accounts.length > 0 ? (
-                    dashboardData.accounts.map((account) => (
-                      <div
-                        key={account.id ?? account.name}
-                        className="glass-panel p-2 px-3 d-flex align-items-center justify-content-between gap-2"
-                      >
-                        <div className="min-w-0">
-                          <div className="fr-caption fw-semibold text-light text-truncate">
-                            {account.name}
+                  {spendingSegments.length > 0 ? (
+                    <div className="d-flex flex-column gap-2">
+                      {spendingSegments.map((segment) => (
+                        <div
+                          key={segment.label}
+                          className="d-flex align-items-center justify-content-between gap-2"
+                        >
+                          <div className="d-flex align-items-center gap-2 text-truncate">
+                            <span
+                              className="sr-dot"
+                              style={{ backgroundColor: segment.color }}
+                            />
+                            <span className="fr-caption text-truncate">
+                              {segment.label}
+                            </span>
                           </div>
-                          <div className="fr-subtag mt-0">{account.note}</div>
+                          <div className="d-flex align-items-center gap-2 flex-shrink-0">
+                            <span className="fr-subtag mt-0">
+                              {segment.percent}%
+                            </span>
+                            <span className="fr-caption fw-semibold text-light">
+                              {formatAmount(segment.value)}
+                            </span>
+                          </div>
                         </div>
-                        <div className="fr-caption fw-bold text-light text-nowrap">
-                          {formatAmount(account.amount)} {account.currency}
-                        </div>
-                      </div>
-                    ))
+                      ))}
+                    </div>
                   ) : (
                     <div className="fr-subtag text-center py-2">
                       {dataLoading
-                        ? "Loading accounts..."
-                        : "No financial accounts found."}
+                        ? "Loading spending data..."
+                        : "No expenses recorded this month."}
                     </div>
                   )}
                 </div>
-              </div>
+              </Link>
+              <Link
+                to="/statistics"
+                state={{ activeTab: "Assets" }}
+                className="text-decoration-none"
+              >
+                {/* ACCOUNT BALANCES CARD */}
+                <div className="fr-box flex-grow-1">
+                  <span className="fr-top-glow fr-glow-income" />
+                  <div className="d-flex align-items-start justify-content-between gap-2 mb-2">
+                    <div>
+                      <div className="fr-label">Assets</div>
+                      <div className="fr-subtag">
+                        Current balances from your accounts
+                      </div>
+                    </div>
+                    <span className="fr-pill-tag fr-tag-income">ACCOUNTS</span>
+                  </div>
+
+                  <div className="mb-3">
+                    {Object.entries(dashboardData.balancesByCurrency).length >
+                    0 ? (
+                      Object.entries(dashboardData.balancesByCurrency).map(
+                        ([currency, amount]) => (
+                          <div
+                            key={currency}
+                            className="fr-value fr-value-gold"
+                          >
+                            {formatAmount(amount)}{" "}
+                            <span className="fs-6 fw-semibold">{currency}</span>
+                          </div>
+                        ),
+                      )
+                    ) : (
+                      <div className="fr-value fr-value-gold">
+                        {dataLoading ? "Loading..." : "0"}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="d-flex flex-column gap-2">
+                    {dashboardData.accounts.length > 0 ? (
+                      dashboardData.accounts.map((account) => (
+                        <div
+                          key={account.id ?? account.name}
+                          className="glass-panel p-2 px-3 d-flex align-items-center justify-content-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <div className="fr-caption fw-semibold text-light text-truncate">
+                              {account.name}
+                            </div>
+                            <div className="fr-subtag mt-0">{account.note}</div>
+                          </div>
+                          <div className="fr-caption fw-bold text-light text-nowrap">
+                            {formatAmount(account.amount)} {account.currency}
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="fr-subtag text-center py-2">
+                        {dataLoading
+                          ? "Loading accounts..."
+                          : "No financial accounts found."}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </Link>
             </div>
           </div>
 
@@ -475,251 +490,272 @@ const SecondRow = () => {
           <div className="col-lg-8">
             <div className="d-flex flex-column gap-3 h-100">
               {/* CASHFLOW CARD */}
-              <div className="fr-box">
-                <span className="fr-top-glow fr-glow-income" />
-                <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                  <div>
+              <Link
+                to="/statistics"
+                state={{ activeTab: "Cash Flow" }}
+                className="text-decoration-none"
+              >
+                <div className="fr-box">
+                  <span className="fr-top-glow fr-glow-income" />
+                  <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <div>
+                      <div className="d-flex align-items-center gap-2">
+                        <span className="fr-label">CashFlow</span>
+                        <span className="gold-badge">TIMELINE TREND</span>
+                      </div>
+                      <div className="fr-subtag">
+                        Income and expenses grouped by transaction month
+                      </div>
+                    </div>
+
                     <div className="d-flex align-items-center gap-2">
-                      <span className="fr-label">CashFlow</span>
-                      <span className="gold-badge">TIMELINE TREND</span>
-                    </div>
-                    <div className="fr-subtag">
-                      Income and expenses grouped by transaction month
+                      <button
+                        type="button"
+                        className={
+                          period === "6M"
+                            ? "btn-gold py-1 px-3"
+                            : "btn-ghost py-1 px-3"
+                        }
+                        onClick={() => setPeriod("6M")}
+                      >
+                        6M
+                      </button>
+                      <button
+                        type="button"
+                        className={
+                          period === "1Y"
+                            ? "btn-gold py-1 px-3"
+                            : "btn-ghost py-1 px-3"
+                        }
+                        onClick={() => setPeriod("1Y")}
+                      >
+                        1Y
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-ghost py-1 px-3"
+                        onClick={handleRefresh}
+                        disabled={dataLoading}
+                        aria-label="Refresh dashboard data"
+                      >
+                        {dataLoading ? "Loading..." : "Refresh"}
+                      </button>
                     </div>
                   </div>
 
-                  <div className="d-flex align-items-center gap-2">
-                    <button
-                      type="button"
-                      className={
-                        period === "6M"
-                          ? "btn-gold py-1 px-3"
-                          : "btn-ghost py-1 px-3"
-                      }
-                      onClick={() => setPeriod("6M")}
-                    >
-                      6M
-                    </button>
-                    <button
-                      type="button"
-                      className={
-                        period === "1Y"
-                          ? "btn-gold py-1 px-3"
-                          : "btn-ghost py-1 px-3"
-                      }
-                      onClick={() => setPeriod("1Y")}
-                    >
-                      1Y
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-ghost py-1 px-3"
-                      onClick={handleRefresh}
-                      disabled={dataLoading}
-                      aria-label="Refresh dashboard data"
-                    >
-                      {dataLoading ? "Loading..." : "Refresh"}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-                  <div className="d-flex flex-wrap align-items-center gap-4">
-                    <div>
-                      <div className="fr-subtag mt-0">Cash Inflow</div>
-                      <div className="d-flex align-items-center gap-2">
-                        <span className="sr-dot sr-dot-inflow" />
-                        <span className="fr-value fs-5">
-                          {formatAmountWithCurrency(latest.inflow)}
-                        </span>
-                        <span className="fr-trend fr-trend-up">Inflow</span>
+                  <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+                    <div className="d-flex flex-wrap align-items-center gap-4">
+                      <div>
+                        <div className="fr-subtag mt-0">Cash Inflow</div>
+                        <div className="d-flex align-items-center gap-2">
+                          <span className="sr-dot sr-dot-inflow" />
+                          <span className="fr-value fs-5">
+                            {formatAmountWithCurrency(latest.inflow)}
+                          </span>
+                          <span className="fr-trend fr-trend-up">Inflow</span>
+                        </div>
+                      </div>
+                      <div>
+                        <div className="fr-subtag mt-0">Cash Outflow</div>
+                        <div className="d-flex align-items-center gap-2">
+                          <span className="sr-dot sr-dot-outflow" />
+                          <span className="fr-value fs-5">
+                            {formatAmountWithCurrency(latest.outflow)}
+                          </span>
+                          <span className="fr-trend fr-trend-down">
+                            Outflow
+                          </span>
+                        </div>
                       </div>
                     </div>
-                    <div>
-                      <div className="fr-subtag mt-0">Cash Outflow</div>
-                      <div className="d-flex align-items-center gap-2">
-                        <span className="sr-dot sr-dot-outflow" />
-                        <span className="fr-value fs-5">
-                          {formatAmountWithCurrency(latest.outflow)}
-                        </span>
-                        <span className="fr-trend fr-trend-down">Outflow</span>
+
+                    <div className="text-end">
+                      <div className="fr-subtag mt-0">Net CashFlow</div>
+                      <div
+                        className={`fr-caption fw-bold ${
+                          netCashflow >= 0 ? "text-success" : "text-danger"
+                        }`}
+                      >
+                        {netCashflow >= 0 ? "+" : ""}
+                        {formatAmountWithCurrency(netCashflow)}
                       </div>
+                      <div className="fr-subtag mt-0">{latest.month}</div>
                     </div>
                   </div>
 
-                  <div className="text-end">
-                    <div className="fr-subtag mt-0">Net CashFlow</div>
-                    <div
-                      className={`fr-caption fw-bold ${
-                        netCashflow >= 0 ? "text-success" : "text-danger"
-                      }`}
-                    >
-                      {netCashflow >= 0 ? "+" : ""}
-                      {formatAmountWithCurrency(netCashflow)}
-                    </div>
-                    <div className="fr-subtag mt-0">{latest.month}</div>
-                  </div>
-                </div>
+                  {hasCashflowData ? (
+                    <div className="sr-trend-wrap">
+                      <svg
+                        viewBox={`0 0 ${chartW} ${chartH}`}
+                        className="sr-trend-svg"
+                        preserveAspectRatio="none"
+                      >
+                        {[0.25, 0.5, 0.75].map((ratio) => {
+                          const y =
+                            chartH -
+                            trend.padY -
+                            ratio * (chartH - trend.padY * 2);
+                          return (
+                            <line
+                              key={ratio}
+                              x1={trend.padX}
+                              y1={y}
+                              x2={chartW - trend.padX}
+                              y2={y}
+                              stroke="rgba(255, 255, 255, 0.06)"
+                              strokeWidth="1"
+                            />
+                          );
+                        })}
 
-                {hasCashflowData ? (
-                  <div className="sr-trend-wrap">
-                    <svg
-                      viewBox={`0 0 ${chartW} ${chartH}`}
-                      className="sr-trend-svg"
-                      preserveAspectRatio="none"
-                    >
-                      {[0.25, 0.5, 0.75].map((ratio) => {
-                        const y =
-                          chartH -
-                          trend.padY -
-                          ratio * (chartH - trend.padY * 2);
-                        return (
-                          <line
-                            key={ratio}
-                            x1={trend.padX}
-                            y1={y}
-                            x2={chartW - trend.padX}
-                            y2={y}
-                            stroke="rgba(255, 255, 255, 0.06)"
-                            strokeWidth="1"
+                        <path
+                          d={trend.outflowPath}
+                          fill="none"
+                          stroke="#fbbf24"
+                          strokeWidth="2.5"
+                        />
+                        <path
+                          d={trend.inflowPath}
+                          fill="none"
+                          stroke="#34d399"
+                          strokeWidth="2.5"
+                        />
+
+                        {trend.inflowPts.map((point) => (
+                          <circle
+                            key={`in-${point.key}`}
+                            cx={point.x}
+                            cy={point.y}
+                            r="3.5"
+                            fill="#34d399"
                           />
-                        );
-                      })}
+                        ))}
 
-                      <path
-                        d={trend.outflowPath}
-                        fill="none"
-                        stroke="#fbbf24"
-                        strokeWidth="2.5"
-                      />
-                      <path
-                        d={trend.inflowPath}
-                        fill="none"
-                        stroke="#34d399"
-                        strokeWidth="2.5"
-                      />
+                        {trend.outflowPts.map((point) => (
+                          <circle
+                            key={`out-${point.key}`}
+                            cx={point.x}
+                            cy={point.y}
+                            r="3.5"
+                            fill="#fbbf24"
+                          />
+                        ))}
+                      </svg>
 
-                      {trend.inflowPts.map((point) => (
-                        <circle
-                          key={`in-${point.key}`}
-                          cx={point.x}
-                          cy={point.y}
-                          r="3.5"
-                          fill="#34d399"
-                        />
-                      ))}
-
-                      {trend.outflowPts.map((point) => (
-                        <circle
-                          key={`out-${point.key}`}
-                          cx={point.x}
-                          cy={point.y}
-                          r="3.5"
-                          fill="#fbbf24"
-                        />
-                      ))}
-                    </svg>
-
-                    <div className="sr-trend-labels">
-                      {series.map((month) => (
-                        <span key={month.key} className="fr-subtag mt-0">
-                          {month.month}
-                        </span>
-                      ))}
+                      <div className="sr-trend-labels">
+                        {series.map((month) => (
+                          <span key={month.key} className="fr-subtag mt-0">
+                            {month.month}
+                          </span>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                ) : (
-                  <div className="fr-subtag text-center py-4">
-                    No income or expense transactions found for this period.
-                  </div>
-                )}
-              </div>
-
+                  ) : (
+                    <div className="fr-subtag text-center py-4">
+                      No income or expense transactions found for this period.
+                    </div>
+                  )}
+                </div>
+              </Link>
               {/* BOTTOM SUB-ROW: Monthly Net Cash Flow + Reports */}
               <div className="row g-3 flex-grow-1">
                 <div className="col-md-6">
-                  <div className="fr-box fr-box-budget">
-                    <span className="fr-top-glow fr-glow-budget" />
-                    <div className="d-flex align-items-start justify-content-between gap-2 mb-2">
-                      <div>
-                        <div className="fr-label">Monthly Net Cash Flow</div>
-                        <div className="fr-subtag">
-                          Income minus expenses by month
+                  <Link
+                    to="/statistics"
+                    state={{ activeTab: "Reports" }}
+                    className="text-decoration-none"
+                  >
+                    <div className="fr-box fr-box-budget">
+                      <span className="fr-top-glow fr-glow-budget" />
+                      <div className="d-flex align-items-start justify-content-between gap-2 mb-2">
+                        <div>
+                          <div className="fr-label">Monthly Net Cash Flow</div>
+                          <div className="fr-subtag">
+                            Income minus expenses by month
+                          </div>
                         </div>
+                        <span className="fr-trend fr-trend-up">6 Months</span>
                       </div>
-                      <span className="fr-trend fr-trend-up">6 Months</span>
-                    </div>
 
-                    <div
-                      className={`fr-value fr-value-gold mb-3 ${
-                        latestNet < 0 ? "text-danger" : ""
-                      }`}
-                    >
-                      {latestNet >= 0 ? "+" : ""}
-                      {formatAmountWithCurrency(latestNet)}
-                    </div>
+                      <div
+                        className={`fr-value fr-value-gold mb-3 ${
+                          latestNet < 0 ? "text-danger" : ""
+                        }`}
+                      >
+                        {latestNet >= 0 ? "+" : ""}
+                        {formatAmountWithCurrency(latestNet)}
+                      </div>
 
-                    <div className="d-flex flex-column gap-2">
-                      {dashboardData.monthlyNetHistory.map((month) => (
-                        <div
-                          key={month.key}
-                          className="d-flex align-items-center justify-content-between border-bottom border-light border-opacity-10 pb-1"
-                        >
-                          <span className="fr-caption">{month.month}</span>
-                          <span
-                            className={`fr-caption fw-semibold ${
-                              month.net >= 0 ? "text-success" : "text-danger"
-                            }`}
+                      <div className="d-flex flex-column gap-2">
+                        {dashboardData.monthlyNetHistory.map((month) => (
+                          <div
+                            key={month.key}
+                            className="d-flex align-items-center justify-content-between border-bottom border-light border-opacity-10 pb-1"
                           >
-                            {month.net >= 0 ? "+" : ""}
-                            {formatAmount(month.net)}
-                          </span>
-                        </div>
-                      ))}
+                            <span className="fr-caption">{month.month}</span>
+                            <span
+                              className={`fr-caption fw-semibold ${
+                                month.net >= 0 ? "text-success" : "text-danger"
+                              }`}
+                            >
+                              {month.net >= 0 ? "+" : ""}
+                              {formatAmount(month.net)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  </Link>
                 </div>
 
                 {/* REPORTS CARD: derived from the selected month's API transactions */}
                 <div className="col-md-6">
-                  <div className="fr-box">
-                    <span className="fr-top-glow fr-glow-expense" />
-                    <div className="d-flex align-items-start justify-content-between gap-2 mb-2">
-                      <div>
-                        <div className="fr-label">Reports</div>
-                        <div className="fr-subtag">
-                          Income and expense · {latest.month}
-                        </div>
-                      </div>
-                      <span className="fr-pill-tag fr-tag-expense">REPORT</span>
-                    </div>
-
-                    <div className="d-flex flex-column gap-2 mt-3">
-                      <div className="glass-panel p-3 d-flex align-items-center justify-content-between">
+                  <Link
+                    to="/statistics"
+                    state={{ activeTab: "Reports" }}
+                    className="text-decoration-none"
+                  >
+                    <div className="fr-box">
+                      <span className="fr-top-glow fr-glow-expense" />
+                      <div className="d-flex align-items-start justify-content-between gap-2 mb-2">
                         <div>
-                          <div className="fr-subtag mt-0">Income Report</div>
-                          <div className="fr-value fs-5 text-success">
-                            {formatAmountWithCurrency(latest.inflow)}
+                          <div className="fr-label">Reports</div>
+                          <div className="fr-subtag">
+                            Income and expense · {latest.month}
                           </div>
                         </div>
-                        <span className="fr-trend fr-trend-up">
-                          {latest.month}
+                        <span className="fr-pill-tag fr-tag-expense">
+                          REPORT
                         </span>
                       </div>
 
-                      <div className="glass-panel p-3 d-flex align-items-center justify-content-between">
-                        <div>
-                          <div className="fr-subtag mt-0">Expense Report</div>
-                          <div className="fr-value fs-5 text-danger">
-                            {formatAmountWithCurrency(latest.outflow)}
+                      <div className="d-flex flex-column gap-2 mt-3">
+                        <div className="glass-panel p-3 d-flex align-items-center justify-content-between">
+                          <div>
+                            <div className="fr-subtag mt-0">Income Report</div>
+                            <div className="fr-value fs-5 text-success">
+                              {formatAmountWithCurrency(latest.inflow)}
+                            </div>
                           </div>
+                          <span className="fr-trend fr-trend-up">
+                            {latest.month}
+                          </span>
                         </div>
-                        <span className="fr-trend fr-trend-down">
-                          {latest.month}
-                        </span>
+
+                        <div className="glass-panel p-3 d-flex align-items-center justify-content-between">
+                          <div>
+                            <div className="fr-subtag mt-0">Expense Report</div>
+                            <div className="fr-value fs-5 text-danger">
+                              {formatAmountWithCurrency(latest.outflow)}
+                            </div>
+                          </div>
+                          <span className="fr-trend fr-trend-down">
+                            {latest.month}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 </div>
               </div>
             </div>

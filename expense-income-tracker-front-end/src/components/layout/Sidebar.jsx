@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { logout } from "../../reducers/AuthSlice";
-import '../../assets/css/sidebar.css'
+import "../../assets/css/sidebar.css";
 
 const SIDEBAR_STYLES = `
 :root {
@@ -522,13 +522,15 @@ export default function SideBar({
       location.pathname.startsWith(`${item.href}/`),
   );
 
- const currentActive =
-  matchedItem?.id ||
-  (location.pathname.startsWith("/add-account")
-    ? "accounts"
-    : location.pathname.startsWith("/add-subscription")
-      ? "subscriptions"
-      : activeSection || "home");
+  const currentActive =
+    matchedItem?.id ||
+    (location.pathname.startsWith("/add-account")
+      ? "accounts"
+      : location.pathname.startsWith("/add-subscription")
+        ? "subscriptions"
+        : location.pathname.startsWith("/edit-account/")
+          ? "accounts"
+          : activeSection || "home");
   const handleNavClick = (e, item) => {
     if (onSelectSection) {
       e.preventDefault();
@@ -595,23 +597,24 @@ export default function SideBar({
         </div>
 
         {/* 2. User Profile Section */}
-        <div className="user-profile-card">
-          <div className="avatar-wrapper">
-            <img
-              src={user.avatarSrc}
-              alt="User Avatar"
-              className="avatar-img"
-            />
-            <span className="status-indicator"></span>
-          </div>
-          <div className="user-info">
-            <div className="user-name-group">
-              <span className="name">{displayFullName}</span>
+        <Link to={"/profile-settings"}>
+          <div className="user-profile-card">
+            <div className="avatar-wrapper">
+              <img
+                src={user.avatarSrc}
+                alt="User Avatar"
+                className="avatar-img"
+              />
+              <span className="status-indicator"></span>
             </div>
-            <span className="user-name">@{displayName}</span>
+            <div className="user-info">
+              <div className="user-name-group">
+                <span className="name">{displayFullName}</span>
+              </div>
+              <span className="user-name">@{displayName}</span>
+            </div>
           </div>
-        </div>
-
+        </Link>
         {/* 3. Navigation Menu Section */}
         <div className="sidebar-menu-wrapper">
           <div className="menu-group">
