@@ -333,7 +333,7 @@ svg {
   height:fit-content;
   position: relative;
   overflow: hidden;
-  height: 100%;
+  /* height: /; */
   padding: 15px 17px;
   border-radius: 15px;
 
