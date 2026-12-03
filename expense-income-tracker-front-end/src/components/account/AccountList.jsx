@@ -44,11 +44,17 @@ const AccountList = () => {
       dispatch(deleteAccount(id));
     }
   };
-
+  // to direct to transaction
+  const handleViewTransactions = (acc) => {
+    navigate("/transactions", {
+      state: {
+        accountId: acc.id,
+        accountName: acc.accname,
+      },
+    });
+  };
   return (
     <div className="container-fluid px-0">
-      
-
       {/* Error Alert */}
       {error && (
         <div className="bb-pf-feedback bb-pf-feedback-error mb-4" role="alert">
@@ -131,6 +137,16 @@ const AccountList = () => {
                   className={`fr-box bb-acc-card d-flex flex-column justify-content-between ${
                     isPrimary ? "fr-box-budget" : ""
                   }`}
+                  role="button"
+                  tabIndex={0}
+                  title={`View transactions for ${acc.accname}`}
+                  onClick={() => handleViewTransactions(acc)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      handleViewTransactions(acc);
+                    }
+                  }}
                 >
                   {/* Top Accent Glow & Ambient Orb */}
                   <div
@@ -212,7 +228,11 @@ const AccountList = () => {
                       <button
                         type="button"
                         className="btn-ghost py-1 px-3 small"
-                        onClick={() => handleModify(acc)}
+                        onClick={(e) => {
+                          //to prevent from triggering the card navigation
+                          e.stopPropagation();
+                          handleModify(acc);
+                        }}
                         disabled={loading}
                       >
                         <i
@@ -225,7 +245,10 @@ const AccountList = () => {
                       <button
                         type="button"
                         className="btn-ghost bb-delete-btn py-1 px-3 small"
-                        onClick={() => handleDelete(acc.id, acc.accname)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete(acc.id, acc.accname);
+                        }}
                         disabled={loading}
                       >
                         <i

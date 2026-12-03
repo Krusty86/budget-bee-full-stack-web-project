@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 const TYPES = [
   { value: "EXPENSE", label: "Expense", icon: "↗", color: "expense" },
@@ -40,15 +40,61 @@ const AddTransaction = ({
   onAddTransaction,
   accounts = [],
   subscriptions = [],
-  accountLoading = false,
-  accountError = null,
-  subscriptionLoading = false,
-  subscriptionError = null,
-  transactionLoading = false,
+  initialSubscriptionId,
+  accountLoading,
+  accountError,
+  subscriptionLoading,
+  subscriptionError,
+  transactionLoading,
 }) => {
+  const getAccountCurrency = (account) =>
+    String(account?.currency || "MMK").toUpperCase();
+
+  const formatMoney = (amount, currency) =>
+    `${Number(amount || 0).toLocaleString()} ${currency}`;
+
+  const findAccount = (accounts, accountId) =>
+    accounts.find((account) => String(account.id) === String(accountId));
+
   const [form, setForm] = useState(INITIAL);
   const [validationError, setValidationError] = useState("");
 
+  // to handle subscription transaction coming from subscription list
+  // Prefill transaction when opened from SubscriptionList
+  useEffect(() => {
+    if (!isOpen || !initialSubscriptionId || subscriptions.length === 0) {
+      return;
+    }
+
+    const subscription = subscriptions.find(
+      (item) => String(item.id) === String(initialSubscriptionId),
+    );
+
+    if (!subscription) return;
+
+    if (String(subscription.status || "").toUpperCase() !== "ACTIVE") {
+      setValidationError("This subscription is not active.");
+      return;
+    }
+
+    const linkedAccountId =
+      subscription.account?.id ??
+      subscription.accountId ??
+      accounts[0]?.id ??
+      "";
+
+    setForm((previous) => ({
+      ...INITIAL,
+      transaction_type: "SUBSCRIPTION",
+      category: "BILLPAYMENT",
+      subscription_id: String(subscription.id),
+      amount: String(subscription.amount ?? ""),
+      from_account_id: String(linkedAccountId),
+      note: previous.note,
+    }));
+
+    setValidationError("");
+  }, [isOpen, initialSubscriptionId, subscriptions, accounts]);
   if (!isOpen) return null;
 
   const showFrom =
@@ -72,12 +118,33 @@ const AddTransaction = ({
     (subscription) => String(subscription.id) === String(form.subscription_id),
   );
 
+  const selectedFromAccount = findAccount(accounts, form.from_account_id);
+
+  const selectedToAccount = findAccount(accounts, form.to_account_id);
+
+  const amountAccount = showFrom ? selectedFromAccount : selectedToAccount;
+
+  const selectedCurrency = amountAccount
+    ? getAccountCurrency(amountAccount)
+    : "";
+
+  const fromCurrency = selectedFromAccount
+    ? getAccountCurrency(selectedFromAccount)
+    : "";
+
+  const toCurrency = selectedToAccount
+    ? getAccountCurrency(selectedToAccount)
+    : "";
+
   const handleChange = (event) => {
     const { name, value } = event.target;
 
     setForm((previous) => ({
       ...previous,
       [name]: value,
+      ...(name === "from_account_id" || name === "to_account_id"
+        ? { amount: "" }
+        : {}),
     }));
   };
 
@@ -171,6 +238,23 @@ const AddTransaction = ({
       return;
     }
 
+    if (form.transaction_type === "TRANSFER") {
+      const fromAccount = findAccount(accounts, form.from_account_id);
+
+      const toAccount = findAccount(accounts, form.to_account_id);
+
+      if (
+        !fromAccount ||
+        !toAccount ||
+        getAccountCurrency(fromAccount) !== getAccountCurrency(toAccount)
+      ) {
+        setValidationError(
+          "Transfers between different currencies are not supported. Please select accounts with the same currency.",
+        );
+        return;
+      }
+    }
+
     if (form.transaction_type === "SUBSCRIPTION") {
       if (activeSubscriptions.length === 0) {
         setValidationError(
@@ -182,6 +266,39 @@ const AddTransaction = ({
         setValidationError("Please select one of your active subscriptions.");
         return;
       }
+      const subscriptionAccountId =
+  selectedSubscription.account?.id ??
+  selectedSubscription.accountId ??
+  selectedSubscription.account ??
+  "";
+
+const subscriptionAccount =
+  findAccount(accounts, subscriptionAccountId) ||
+  (typeof selectedSubscription.account === "object"
+    ? selectedSubscription.account
+    : null);
+
+const selectedAccount = findAccount(
+  accounts,
+  form.from_account_id,
+);
+
+if (!subscriptionAccount || !selectedAccount) {
+  setValidationError(
+    "Unable to verify the subscription account currency. Please check your accounts.",
+  );
+  return;
+}
+
+const subscriptionCurrency = getAccountCurrency(subscriptionAccount);
+const selectedCurrency = getAccountCurrency(selectedAccount);
+
+if (subscriptionCurrency !== selectedCurrency) {
+  setValidationError(
+    `Currency mismatch. This subscription uses ${subscriptionCurrency}, but the selected account uses ${selectedCurrency}. Please select an account with the same currency.`,
+  );
+  return;
+}
     }
 
     const record = {
@@ -309,14 +426,18 @@ const AddTransaction = ({
 
             <div>
               <h6>Transaction Amount</h6>
-              <p>Enter the amount in Myanmar Kyat</p>
+              <p>
+                {selectedCurrency
+                  ? `Enter the amount in ${selectedCurrency}`
+                  : "Select an account to determine the transaction currency"}
+              </p>
             </div>
           </div>
 
           <div className="bb-amount-input-wrap">
             <div className="bb-amount-currency">
-              <span>MMK</span>
-              <small>MYANMAR KYAT</small>
+              <span>{selectedCurrency || "---"}</span>
+              <small>{amountAccount?.currency || "ACCOUNT CURRENCY"}</small>
             </div>
 
             <input
@@ -329,7 +450,7 @@ const AddTransaction = ({
               onChange={handleChange}
               placeholder="0.00"
               className="bb-amount-input"
-              aria-label="Transaction amount in Myanmar Kyat"
+              aria-label={`Transaction amount in ${selectedCurrency || "account currency"}`}
               required
             />
 
@@ -339,6 +460,16 @@ const AddTransaction = ({
               {selectedType?.label}
             </span>
           </div>
+          {form.transaction_type === "TRANSFER" &&
+            selectedFromAccount &&
+            selectedToAccount && (
+              <div className="mt-2 small text-muted">
+                Transfer currency: {fromCurrency}
+                {fromCurrency === toCurrency
+                  ? " — currencies match"
+                  : " — currencies do not match"}
+              </div>
+            )}
         </section>
 
         {/* DETAILS */}
@@ -389,8 +520,16 @@ const AddTransaction = ({
                 </option>
                 {activeSubscriptions.map((subscription) => (
                   <option key={subscription.id} value={subscription.id}>
-                    {subscription.name} — MMK{" "}
-                    {Number(subscription.amount || 0).toLocaleString()}
+                    {subscription.name} —{" "}
+                    {formatMoney(
+                      subscription.amount,
+                      getAccountCurrency(
+                        findAccount(
+                          accounts,
+                          subscription.account?.id ?? subscription.accountId,
+                        ),
+                      ),
+                    )}
                   </option>
                 ))}
               </select>
@@ -414,8 +553,16 @@ const AddTransaction = ({
                 <div className="fr-subtag mt-2">
                   Recurring amount:{" "}
                   <strong>
-                    MMK{" "}
-                    {Number(selectedSubscription.amount || 0).toLocaleString()}
+                    {formatMoney(
+                      selectedSubscription.amount,
+                      getAccountCurrency(
+                        findAccount(
+                          accounts,
+                          selectedSubscription.account?.id ??
+                            selectedSubscription.account.id,
+                        ),
+                      ),
+                    )}
                   </strong>
                   {selectedSubscription.nextPaymentDate
                     ? ` · Next payment: ${selectedSubscription.nextPaymentDate}`
@@ -469,11 +616,11 @@ const AddTransaction = ({
                     {accountLoading ? "Loading accounts..." : "Select account"}
                   </option>
 
-                  {accounts.map((account) => (
-                    <option key={account.id} value={account.id}>
-                      {account.accname}
-                    </option>
-                  ))}
+   {accounts.map((account) => (
+  <option key={account.id} value={account.id}>
+    {account.accname} ({getAccountCurrency(account)})
+  </option>
+))}
                 </select>
               </div>
             )}
@@ -500,7 +647,7 @@ const AddTransaction = ({
 
                   {accounts.map((account) => (
                     <option key={account.id} value={account.id}>
-                      {account.accname}
+                      {account.accname} ({getAccountCurrency(account)})
                     </option>
                   ))}
                 </select>

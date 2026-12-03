@@ -16,7 +16,7 @@ import BudgetStatsStrip from "./BudgetStatsStrip";
 import BudgetChartsComparison from "./BudgetChartsComparison";
 import BudgetCard from "./BudgetCard";
 import BudgetForm from "./BudgetForm";
-
+import "../../assets/css/BudgetPage.css"
 const STATUS_TABS = ["ALL", "ACTIVE", "INACTIVE", "OVER_BUDGET", "EXPIRED"];
 
 const BudgetOverview = () => {

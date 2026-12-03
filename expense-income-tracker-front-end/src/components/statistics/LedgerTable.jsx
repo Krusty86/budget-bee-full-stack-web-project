@@ -1,5 +1,4 @@
 import React from "react";
-import "../../assets/css/BudgetPage.css";
 
 const money = (value, currency = "MMK") =>
   `${Number(value || 0).toLocaleString(undefined, {
@@ -42,7 +41,7 @@ const getTypeMeta = (type) => {
   );
 };
 
-export default function LedgerChart({
+export default function LedgerTable({
   rows = [],
   loading,
   page = 0,
@@ -58,22 +57,17 @@ export default function LedgerChart({
   return (
     <div className="row g-3">
       <div className="col-12">
-        <section className="bb-panel bb-ledger-panel-st h-100">
-
+        <section className="bb-panel bb-ledger-panel-st h-100 p-4">
           {/* Header */}
           <div className="bb-panel-heading">
             <div>
-              <span className="bb-panel-eyebrow">
-                TRANSACTION HISTORY
-              </span>
+              <span className="bb-panel-eyebrow">TRANSACTION HISTORY</span>
 
-              <h2 className="bb-panel-title mb-1">
-                Transaction Records
-              </h2>
+              <h2 className="bb-panel-title mb-1">Transaction Records</h2>
 
               <p className="bb-panel-subtitle mb-0">
-                Detailed overview of your income, expenses, subscriptions
-                and transfers
+                Detailed overview of your income, expenses, subscriptions and
+                transfers
               </p>
             </div>
 
@@ -84,11 +78,10 @@ export default function LedgerChart({
 
           {/* Desktop / Tablet Table */}
           <div className="bb-table-scroll d-none d-md-block">
-            <table className="bb-ledger-table">
+            <table className="bb-ledger-table-st">
               <thead>
                 <tr>
                   <th>TRANSACTION</th>
-                  <th>REFERENCE</th>
                   <th>DATE</th>
                   <th>TYPE</th>
                   <th>CATEGORY</th>
@@ -100,12 +93,10 @@ export default function LedgerChart({
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan="7">
+                    <td colSpan="6">
                       <div className="bb-empty-state">
                         <strong>Loading transactions...</strong>
-                        <span>
-                          Please wait while your records are loading.
-                        </span>
+                        <span>Please wait while your records are loading.</span>
                       </div>
                     </td>
                   </tr>
@@ -123,108 +114,111 @@ export default function LedgerChart({
                   </tr>
                 ) : (
                   rows.map((transaction, index) => {
-                    const type = getTypeMeta(transaction.type);
+  const type = getTypeMeta(transaction.type);
 
-                    const isIncome =
-                      String(transaction.type).toUpperCase() === "INCOME";
+  const normalizedType = String(transaction.type || "").toUpperCase();
 
-                    const isExpense = [
-                      "EXPENSE",
-                      "SUBSCRIPTION",
-                    ].includes(String(transaction.type).toUpperCase());
+  const isIncome = normalizedType === "INCOME";
+  const isExpense = ["EXPENSE", "SUBSCRIPTION"].includes(normalizedType);
 
-                    const category =
-                      transaction.categoryName ||
-                      transaction.category ||
-                      "Uncategorized";
+  const account =
+    transaction.accountName ||
+    transaction.account?.name ||
+    transaction.account ||
+    "—";
 
-                    const title =
-                      transaction.description ||
-                      transaction.name ||
-                      transaction.reference ||
-                      "Transaction";
+  const category =
+    transaction.categoryName ||
+    transaction.category ||
+    "Uncategorized";
 
-                    return (
-                      <tr key={transaction.id ?? `${transaction.reference}-${index}`}>
-                        <td>
-                          <div className="bb-transaction-cell">
-                            <span
-                              className="bb-transaction-category-icon"
-                              style={{
-                                "--category-color": isIncome
-                                  ? "#34d399"
-                                  : isExpense
-                                    ? "#f87171"
-                                    : "#fbbf24",
-                              }}
-                            >
-                              {isIncome ? "↙" : isExpense ? "↗" : "⇄"}
-                            </span>
+  const title =
+    transaction.description ||
+    transaction.name ||
+    transaction.reference ||
+    "Transaction";
 
-                            <div className="bb-transaction-copy">
-                              <strong>{title}</strong>
-                              <span>
-                                {transaction.note ||
-                                  transaction.description ||
-                                  "No additional details"}
-                              </span>
-                            </div>
-                          </div>
-                        </td>
+  return (
+    <tr
+      key={transaction.id ?? `${transaction.reference}-${index}`}
+    >
+      {/* Transaction */}
+      <td>
+        <div className="bb-transaction-cell">
+          <span
+            className="bb-transaction-category-icon"
+            style={{
+              "--category-color": isIncome
+                ? "#34d399"
+                : isExpense
+                  ? "#f87171"
+                  : "#fbbf24",
+            }}
+          >
+            {isIncome ? "↙" : isExpense ? "↗" : "⇄"}
+          </span>
 
-                        <td>
-                          <span className="bb-acct-text">
-                            {transaction.reference || "—"}
-                          </span>
-                        </td>
+          <div className="bb-transaction-copy">
+            <strong>{title}</strong>
+            <span>
+              {transaction.note ||
+                transaction.description ||
+                "No additional details"}
+            </span>
 
-                        <td>
-                          <div className="bb-date-cell">
-                            <strong>{transaction.date || "—"}</strong>
-                          </div>
-                        </td>
+            <span className="bb-tx-responsive-meta">
+              {category}
+            </span>
+          </div>
+        </div>
+      </td>
 
-                        <td>
-                          <span className={`fr-pill-tag ${type.className}`}>
-                            {type.label}
-                          </span>
-                        </td>
+      {/* Date + Account */}
+      <td>
+        <div className="bb-date-cell">
+          <strong>{transaction.date || "—"}</strong>
 
-                        <td>
-                          <span className="bb-acct-text">
-                            {category}
-                          </span>
-                        </td>
+          <span className="bb-date-responsive-account">
+            {account}
+          </span>
+        </div>
+      </td>
 
-                        <td>
-                          <span className="bb-acct-text">
-                            {transaction.accountName ||
-                              transaction.account?.name ||
-                              transaction.account ||
-                              "—"}
-                          </span>
-                        </td>
+      {/* Type */}
+      <td>
+        <span className={`fr-pill-tag ${type.className}`}>
+          {type.label}
+        </span>
+      </td>
 
-                        <td className="text-end">
-                          <strong
-                            className={
-                              isIncome
-                                ? "bb-amt-in"
-                                : isExpense
-                                  ? "bb-amt-out"
-                                  : "bb-amt-tr"
-                            }
-                          >
-                            {type.sign}
-                            {money(
-                              transaction.amount,
-                              transaction.currency
-                            )}
-                          </strong>
-                        </td>
-                      </tr>
-                    );
-                  })
+      {/* Category */}
+      <td>
+        <span className="bb-acct-text">{category}</span>
+      </td>
+
+      {/* Account */}
+      <td>
+        <span className="bb-acct-text">{account}</span>
+      </td>
+
+      {/* Amount */}
+      <td className="text-end">
+        <strong
+          className={
+            isIncome
+              ? "bb-amt-in"
+              : isExpense
+                ? "bb-amt-out"
+                : "bb-amt-tr"
+          }
+        >
+          {type.sign}
+          {money(transaction.amount, transaction.currency)}
+        </strong>
+      </td>
+    </tr>
+  );
+})
                 )}
               </tbody>
             </table>
@@ -240,24 +234,21 @@ export default function LedgerChart({
               <div className="bb-empty-state">
                 <span className="bb-empty-icon">⌕</span>
                 <strong>No transactions found</strong>
-                <span>
-                  Try changing your filters or selected period.
-                </span>
+                <span>Try changing your filters or selected period.</span>
               </div>
             ) : (
               rows.map((transaction, index) => {
                 const type = getTypeMeta(transaction.type);
 
                 const normalizedType = String(
-                  transaction.type || ""
+                  transaction.type || "",
                 ).toUpperCase();
 
                 const isIncome = normalizedType === "INCOME";
 
-                const isExpense = [
-                  "EXPENSE",
-                  "SUBSCRIPTION",
-                ].includes(normalizedType);
+                const isExpense = ["EXPENSE", "SUBSCRIPTION"].includes(
+                  normalizedType,
+                );
 
                 const title =
                   transaction.description ||
@@ -309,10 +300,7 @@ export default function LedgerChart({
                         }
                       >
                         {type.sign}
-                        {money(
-                          transaction.amount,
-                          transaction.currency
-                        )}
+                        {money(transaction.amount, transaction.currency)}
                       </strong>
 
                       <span className="bb-acct-text">
@@ -323,12 +311,11 @@ export default function LedgerChart({
                     <div className="bb-mobile-tx-date">
                       Ref: {transaction.reference || "—"}
                       {" · "}
-                      Account: {
-                        transaction.accountName ||
+                      Account:{" "}
+                      {transaction.accountName ||
                         transaction.account?.name ||
                         transaction.account ||
-                        "—"
-                      }
+                        "—"}
                     </div>
                   </article>
                 );
@@ -344,7 +331,6 @@ export default function LedgerChart({
             </span>
 
             <div className="bb-ledger-actions">
-
               {/* Export */}
               <div className="bb-export-actions">
                 <button
@@ -392,7 +378,6 @@ export default function LedgerChart({
               </div>
             </div>
           </div>
-
         </section>
       </div>
     </div>

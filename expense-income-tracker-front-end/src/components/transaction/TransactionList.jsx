@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { deleteTransaction } from "../../reducers/TransactionSlice";
 import { useDispatch } from "react-redux";
+import { useNavigate, useLocation } from "react-router-dom";
 
 const TX_PAGE_SIZE = 8;
 
@@ -71,8 +72,23 @@ const RING_COLORS = [
 ];
 const FILTER_TYPES = ["ALL", "INCOME", "EXPENSE", "TRANSFER", "SUBSCRIPTION"];
 
-const formatMMK = (value) => `${Number(value || 0).toLocaleString()} MMK`;
+const getAccountCurrency = (account) => {
+  const currency = account?.currency || "MMK";
 
+  return String(currency).toUpperCase();
+};
+
+const getTransactionCurrency = (tx) => {
+  const account = tx?.from_account || tx?.to_account || null;
+
+  return getAccountCurrency(account);
+};
+
+const formatMoney = (value, currency = "MMK") =>
+  `${Number(value || 0).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} ${currency}`;
 const getAccountSummary = (fromAcc, toAcc) => {
   const from = fromAcc?.accname || fromAcc?.name;
   const to = toAcc?.accname || toAcc?.name;
@@ -105,9 +121,26 @@ const TransactionList = ({ transactions = [] }) => {
   const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [page, setPage] = useState(1);
   const dispatch = useDispatch();
-
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [breakdownCurrency, setBreakdownCurrency] = useState("MMK");
+  const accountId = location.state?.accountId;
+  const accountName = location.state?.accountName;
   const [deletingId, setDeletingId] = useState(null);
   const [deleteError, setDeleteError] = useState("");
+  const availableCurrencies = useMemo(
+    () =>
+      [...new Set(transactions.map((tx) => getTransactionCurrency(tx)))].sort(),
+    [transactions],
+  );
+  useEffect(() => {
+    if (
+      availableCurrencies.length > 0 &&
+      !availableCurrencies.includes(breakdownCurrency)
+    ) {
+      setBreakdownCurrency(availableCurrencies[0]);
+    }
+  }, [availableCurrencies, breakdownCurrency]);
   const CategoryIcon = ({ category, type, size = 18 }) => {
     const meta = CAT_META[category] || CAT_META.OTHER;
 
@@ -137,8 +170,14 @@ const TransactionList = ({ transactions = [] }) => {
         const categoryLabel = CAT_META[tx.category]?.label || tx.category || "";
         const matchesType =
           typeFilter === "ALL" || tx.transaction_type === typeFilter;
+
         const matchesCategory =
           catFilter === "ALL" || tx.category === catFilter;
+
+        const matchesAccount =
+          !accountId ||
+          String(tx.from_account?.id) === String(accountId) ||
+          String(tx.to_account?.id) === String(accountId);
         const searchable = [
           categoryLabel,
           tx.note,
@@ -154,6 +193,7 @@ const TransactionList = ({ transactions = [] }) => {
         return (
           matchesType &&
           matchesCategory &&
+          matchesAccount &&
           (!query || searchable.includes(query))
         );
       })
@@ -168,7 +208,7 @@ const TransactionList = ({ transactions = [] }) => {
           return dateB - dateA;
         return Number(b.id || 0) - Number(a.id || 0);
       });
-  }, [transactions, search, typeFilter, catFilter]);
+  }, [transactions, search, typeFilter, catFilter, accountId]);
 
   const totalPages = Math.max(1, Math.ceil(items.length / TX_PAGE_SIZE));
 
@@ -188,14 +228,18 @@ const TransactionList = ({ transactions = [] }) => {
   const breakdown = useMemo(() => {
     const outflows = transactions.filter(
       (tx) =>
-        tx.transaction_type === "EXPENSE" ||
-        tx.transaction_type === "SUBSCRIPTION",
+        (tx.transaction_type === "EXPENSE" ||
+          tx.transaction_type === "SUBSCRIPTION") &&
+        getTransactionCurrency(tx) === breakdownCurrency,
     );
+
     const total = outflows.reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+
     const totalsByCategory = {};
 
     outflows.forEach((tx) => {
       const key = tx.category || "OTHER";
+
       totalsByCategory[key] =
         (totalsByCategory[key] || 0) + Number(tx.amount || 0);
     });
@@ -211,9 +255,11 @@ const TransactionList = ({ transactions = [] }) => {
       }));
 
     let cursor = 0;
+
     const gradientParts = entries.map((entry) => {
       const start = cursor;
       cursor += entry.percent;
+
       return `${entry.color} ${start}% ${cursor}%`;
     });
 
@@ -224,12 +270,7 @@ const TransactionList = ({ transactions = [] }) => {
         ? `conic-gradient(${gradientParts.join(", ")}, rgba(255,255,255,.08) ${cursor}% 100%)`
         : "conic-gradient(rgba(255,255,255,.08) 0% 100%)",
     };
-  }, [transactions]);
-
-  const subscriptions = useMemo(
-    () => transactions.filter((tx) => tx.transaction_type === "SUBSCRIPTION"),
-    [transactions],
-  );
+  }, [transactions, breakdownCurrency]);
 
   const activeEntry =
     breakdown.entries.find((entry) => entry.category === selectedCategory) ||
@@ -270,12 +311,14 @@ const TransactionList = ({ transactions = [] }) => {
     setCatFilter("ALL");
   };
 
+  // Currency Rendering
   const renderAmount = (tx) => {
     const amount = getAmountPresentation(tx.transaction_type);
+
     return (
       <span className={amount.className}>
         {amount.prefix}
-        {formatMMK(tx.amount)}
+        {formatMoney(tx.amount, getTransactionCurrency(tx))}
       </span>
     );
   };
@@ -292,8 +335,25 @@ const TransactionList = ({ transactions = [] }) => {
                 <span className="bb-panel-eyebrow">YOUR MONEY, ORGANIZED</span>
                 <h2 className="bb-panel-title mb-1">Transaction Activity</h2>
                 <p className="bb-panel-subtitle mb-0">
-                  Search, filter and review your latest records.
+                  {accountId
+                    ? `Showing transactions for ${accountName || "selected account"}.`
+                    : "Search, filter and review your latest records."}
                 </p>
+                {accountId && (
+                  <button
+                    type="button"
+                    className="bb-clear-filters mt-2"
+                    onClick={() =>
+                      navigate("/transactions", {
+                        replace: true,
+                        state: {},
+                      })
+                    }
+                  >
+                    <i className="fa-solid fa-xmark me-1" />
+                    Clear account filter
+                  </button>
+                )}
               </div>
               <span className="bb-total-records">{items.length} shown</span>
             </div>
@@ -636,6 +696,30 @@ const TransactionList = ({ transactions = [] }) => {
                   <p className="bb-expense-caption mb-0">
                     See where your money goes
                   </p>
+                  <div className="bb-currency-switcher">
+                    <span className="bb-currency-switcher-label">
+                      DISPLAY CURRENCY
+                    </span>
+
+                    <div className="bb-currency-switcher-options">
+                      {availableCurrencies.map((currency) => (
+                        <button
+                          key={currency}
+                          type="button"
+                          className={`bb-currency-btn ${
+                            breakdownCurrency === currency ? "active" : ""
+                          }`}
+                          onClick={() => {
+                            setBreakdownCurrency(currency);
+                            setSelectedCategory("");
+                          }}
+                          aria-pressed={breakdownCurrency === currency}
+                        >
+                          {currency}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
                 <span className="bb-kpi-chip bb-kpi-chip-expense">OUTFLOW</span>
               </div>
@@ -651,7 +735,9 @@ const TransactionList = ({ transactions = [] }) => {
                       <span className="bb-expense-summary-label">
                         TOTAL SPENT
                       </span>
-                      <strong>{formatMMK(breakdown.total)}</strong>
+                      <strong>
+                        {formatMoney(breakdown.total, breakdownCurrency)}
+                      </strong>
                     </div>
                     <span
                       className="bb-expense-summary-icon"
@@ -681,7 +767,10 @@ const TransactionList = ({ transactions = [] }) => {
                       </span>
                       <strong>{activeEntry?.label || "All expenses"}</strong>
                       <span>
-                        {formatMMK(activeEntry?.amount ?? breakdown.total)}
+                        {formatMoney(
+                          activeEntry?.amount ?? breakdown.total,
+                          breakdownCurrency,
+                        )}
                       </span>
                     </div>
                   </div>
@@ -709,7 +798,9 @@ const TransactionList = ({ transactions = [] }) => {
                           <span>{entry.label}</span>
                         </span>
                         <span className="bb-breakdown-value">
-                          <strong>{formatMMK(entry.amount)}</strong>
+                          <strong>
+                            {formatMoney(entry.amount, breakdownCurrency)}
+                          </strong>
                           <em>{entry.percent}%</em>
                         </span>
                         <span className="bb-bd-track">
@@ -725,45 +816,6 @@ const TransactionList = ({ transactions = [] }) => {
                     ))}
                   </div>
                 </>
-              )}
-            </section>
-
-            <section className="bb-panel bb-insight-panel">
-              <div className="bb-panel-heading bb-panel-heading-compact">
-                <div>
-                  <span className="bb-panel-eyebrow">RECURRING PAYMENTS</span>
-                  <h2 className="bb-panel-title mb-0">Subscriptions</h2>
-                </div>
-                <span className="bb-total-records">
-                  {subscriptions.length} records
-                </span>
-              </div>
-
-              {subscriptions.length === 0 ? (
-                <div className="bb-empty-compact">
-                  No subscriptions recorded yet.
-                </div>
-              ) : (
-                <div className="bb-sub-list">
-                  {subscriptions.map((sub) => (
-                    <div className="bb-sub-card" key={sub.id}>
-                      <span className="bb-sub-icon">↻</span>
-                      <div className="bb-sub-copy">
-                        <strong>
-                          {sub.note ||
-                            CAT_META[sub.category]?.label ||
-                            "Subscription"}
-                        </strong>
-                        <span>
-                          {sub.from_account?.name || "Account not specified"}
-                        </span>
-                      </div>
-                      <strong className="bb-amt-out">
-                        −{formatMMK(sub.amount)}
-                      </strong>
-                    </div>
-                  ))}
-                </div>
               )}
             </section>
           </div>

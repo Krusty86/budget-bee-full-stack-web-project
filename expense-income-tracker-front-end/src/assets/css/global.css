@@ -62,8 +62,13 @@ html {
 
 body {
   min-height: 100vh;
-  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, sans-serif;
+  font-family:
+    "Plus Jakarta Sans",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
 
   background-color: var(--bg-dark);
   background-image:
@@ -77,11 +82,7 @@ body {
       rgba(217, 119, 6, 0.14) 0%,
       transparent 45%
     ),
-    linear-gradient(
-      180deg,
-      var(--bg-deeper) 0%,
-      var(--bg-dark) 100%
-    );
+    linear-gradient(180deg, var(--bg-deeper) 0%, var(--bg-dark) 100%);
 
   color: var(--text-main);
   line-height: 1.6;
@@ -116,7 +117,7 @@ svg {
 .main-content {
   box-sizing: border-box;
   /* width: 83vw; */
-  min-width: calc( 100vw - var(--sidebar-width) - var(--sidebar-offset));
+  min-width: calc(100vw - var(--sidebar-width) - var(--sidebar-offset));
   margin-left: calc(var(--sidebar-width) + var(--sidebar-offset));
   min-height: 100vh;
   padding: 0 20px 28px 18px;
@@ -285,7 +286,7 @@ svg {
   border: 1px solid rgba(255, 255, 255, 0.08);
 
   -webkit-backdrop-filter: blur(18px);
-background: linear-gradient(
+  background: linear-gradient(
     160deg,
     rgba(24, 35, 56, 0.86) 0%,
     rgba(13, 20, 36, 0.92) 100%
@@ -1354,17 +1355,9 @@ background: linear-gradient(
   border-radius: 13px;
 
   color: var(--category-color);
-  background: color-mix(
-    in srgb,
-    var(--category-color) 13%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--category-color) 13%, transparent);
 
-  border: 1px solid color-mix(
-    in srgb,
-    var(--category-color) 25%,
-    transparent
-  );
+  border: 1px solid color-mix(in srgb, var(--category-color) 25%, transparent);
 
   transition: all 0.25s ease;
 }
@@ -1374,11 +1367,7 @@ background: linear-gradient(
 }
 
 .bb-transaction-category-icon:hover {
-  background: color-mix(
-    in srgb,
-    var(--category-color) 22%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--category-color) 22%, transparent);
 
   transform: scale(1.06);
 }
@@ -1551,11 +1540,7 @@ background: linear-gradient(
       rgba(245, 158, 11, 0.105),
       transparent 34%
     ),
-    linear-gradient(
-      155deg,
-      rgba(23, 33, 53, 0.97),
-      rgba(8, 13, 25, 0.99)
-    );
+    linear-gradient(155deg, rgba(23, 33, 53, 0.97), rgba(8, 13, 25, 0.99));
 }
 
 .bb-expense-heading {
@@ -1680,11 +1665,7 @@ background: linear-gradient(
   padding: 12px 13px;
   border-left: 2px solid rgba(251, 191, 36, 0.55);
   border-radius: 0 11px 11px 0;
-  background: linear-gradient(
-    90deg,
-    rgba(251, 191, 36, 0.075),
-    transparent
-  );
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.075), transparent);
 }
 
 .bb-breakdown-focus > strong {
@@ -1730,7 +1711,10 @@ background: linear-gradient(
   background: rgba(255, 255, 255, 0.025);
   text-align: left;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .bb-expense-panel .bb-bd-cat-row:hover,
@@ -2357,11 +2341,7 @@ background: linear-gradient(
       rgba(217, 119, 6, 0.08),
       transparent 38%
     ),
-    linear-gradient(
-      145deg,
-      rgba(25, 34, 53, 0.98),
-      rgba(9, 14, 26, 0.99)
-    );
+    linear-gradient(145deg, rgba(25, 34, 53, 0.98), rgba(9, 14, 26, 0.99));
 
   box-shadow:
     0 25px 65px rgba(0, 0, 0, 0.42),
@@ -3033,7 +3013,9 @@ background: linear-gradient(
     transparent 70%
   );
   pointer-events: none;
-  transition: transform 0.35s ease, opacity 0.35s ease;
+  transition:
+    transform 0.35s ease,
+    opacity 0.35s ease;
 }
 
 .bb-acc-card:hover .bb-acc-orb {
@@ -3067,43 +3049,43 @@ background: linear-gradient(
 ========================================= */
 
 .bb-pf-password-rules {
-    margin-top: 10px;
-    padding: 12px 14px;
-    border: 1px solid rgba(212, 175, 55, 0.2);
-    border-radius: 12px;
-    background: rgba(10, 16, 30, 0.45);
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 12px;
+  background: rgba(10, 16, 30, 0.45);
 }
 
 .bb-pf-rules-title {
-    color: #d4af37;
-    font-size: 0.76rem;
-    font-weight: 700;
-    margin-bottom: 7px;
+  color: #d4af37;
+  font-size: 0.76rem;
+  font-weight: 700;
+  margin-bottom: 7px;
 }
 
 .bb-pf-rule {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.75rem;
-    margin-top: 5px;
-    transition: color 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  margin-top: 5px;
+  transition: color 0.2s ease;
 }
 
 .bb-pf-rule i {
-    font-size: 0.76rem;
+  font-size: 0.76rem;
 }
 
 .bb-pf-rule.is-valid {
-    color: #28a879;
+  color: #28a879;
 }
 
 .bb-pf-rule.is-invalid {
-    color: #dc7777;
+  color: #dc7777;
 }
 
 .bb-pf-match {
-    margin-top: 9px;
+  margin-top: 9px;
 }
 
 /* =========================================
@@ -3111,56 +3093,55 @@ background: linear-gradient(
 ========================================= */
 
 .bb-pf-feedback {
-    display: flex;
-    align-items: flex-start;
-    gap: 11px;
-    padding: 12px 15px;
-    margin-bottom: 18px;
-    border-radius: 11px;
-    font-size: 0.82rem;
-    line-height: 1.5;
-    animation: bbPfFeedbackIn 0.3s ease;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 15px;
+  margin-bottom: 18px;
+  border-radius: 11px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  animation: bbPfFeedbackIn 0.3s ease;
 }
 
 .bb-pf-feedback i {
-    margin-top: 2px;
-    font-size: 0.95rem;
+  margin-top: 2px;
+  font-size: 0.95rem;
 }
 
 .bb-pf-feedback-error {
-    color: #ff9999;
-    background: rgba(220, 53, 69, 0.10);
-    border: 1px solid rgba(220, 53, 69, 0.35);
-    border-left: 3px solid #dc535f;
+  color: #ff9999;
+  background: rgba(220, 53, 69, 0.1);
+  border: 1px solid rgba(220, 53, 69, 0.35);
+  border-left: 3px solid #dc535f;
 }
 
 .bb-pf-feedback-success {
-    color: #6de0ad;
-    background: rgba(40, 167, 105, 0.10);
-    border: 1px solid rgba(40, 167, 105, 0.30);
-    border-left: 3px solid #28a879;
+  color: #6de0ad;
+  background: rgba(40, 167, 105, 0.1);
+  border: 1px solid rgba(40, 167, 105, 0.3);
+  border-left: 3px solid #28a879;
 }
 
 .bb-pf-feedback-error i {
-    color: #ff777f;
+  color: #ff777f;
 }
 
 .bb-pf-feedback-success i {
-    color: #36c98b;
+  color: #36c98b;
 }
 
 @keyframes bbPfFeedbackIn {
-    from {
-        opacity: 0;
-        transform: translateY(-6px);
-    }
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-
 
 /* Transaction row actions */
 .bb-row-actions {
@@ -3200,4 +3181,157 @@ background: linear-gradient(
   to {
     transform: rotate(360deg);
   }
+}
+.bb-acc-card {
+  cursor: pointer;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.bb-acc-card:hover {
+  transform: translateY(-4px);
+}
+
+.bb-acc-card:focus-visible {
+  outline: 2px solid #fbbf24;
+  outline-offset: 4px;
+}
+.bb-subscription-clickable {
+  cursor: pointer;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.bb-subscription-clickable:hover {
+  transform: translateY(-4px);
+}
+
+.bb-subscription-clickable:focus-visible {
+  outline: 2px solid #fbbf24;
+  outline-offset: 4px;
+}
+.bb-subscription-history {
+  overflow: hidden;
+}
+
+.bb-subscription-history .bb-sub-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.bb-subscription-history .bb-sub-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.bb-subscription-history .bb-sub-copy {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bb-subscription-history .bb-sub-copy strong {
+  overflow-wrap: anywhere;
+}
+
+.bb-subscription-history .bb-sub-copy span {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.bb-subscription-history .bb-sub-currency {
+  width: fit-content;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: rgba(251, 191, 36, 0.1);
+  color: #fbbf24 !important;
+}
+
+.bb-subscription-history .bb-sub-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.bb-subscription-history .bb-sub-amount strong {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.bb-subscription-history .bb-sub-amount span {
+  font-size: 10px;
+  color: #34d399;
+}
+
+@media (max-width: 400px) {
+  .bb-subscription-history .bb-sub-card {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .bb-subscription-history .bb-sub-amount strong {
+    font-size: 10px;
+  }
+}
+.bb-currency-switcher {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.bb-currency-switcher-label {
+  color: var(--bb-text-muted, #94a3b8);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.bb-currency-switcher-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.bb-currency-btn {
+  border: 0;
+  border-radius: 7px;
+  padding: 7px 13px;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.bb-currency-btn:hover {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.bb-currency-btn.active {
+  color: #111827;
+  background: #fbbf24;
+  box-shadow: 0 2px 8px rgba(251, 191, 36, 0.2);
 }
