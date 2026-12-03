@@ -62,7 +62,7 @@ public class AuthController {
 		User user = userService.register(register);
 		if(user!=null)
 			return ResponseEntity.status(HttpStatus.OK)
-					.body(user);
+					.body(Map.of("msg","Email Registered Successfully"));
 		else
 			return ResponseEntity.status(HttpStatus.EXPECTATION_FAILED)
 					.body(Map.of("msg","Failed To Register Your Email"));
