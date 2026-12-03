@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 public class EmailService {
 	@Value("${spring.mail.username}")
 	private String senderEmail;
+	
 	private final JavaMailSender mailSender;
 	public void sendOtpEmail(String toEmail, String otpCode) {
         SimpleMailMessage message = new SimpleMailMessage();

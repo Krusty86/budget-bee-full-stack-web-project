@@ -38,7 +38,7 @@ public class UserServiceImpl implements UserService{
 		user.setPassword(encodedPwd);
 		user= userRepository.save(user);
 		if(user.getId()!=null) {
-			emailer.sendRegisterEmail(user.getEmail(), user.getUserName());
+//			emailer.sendRegisterEmail(user.getEmail(), user.getUserName());
 			return userRepository.save(user);
 		}
 		return null;
